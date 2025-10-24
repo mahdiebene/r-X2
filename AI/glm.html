@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of Time</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #f8e9d2;
+            --secondary-color: #7c5e99;
+            --text-color: #333;
+            --accent-color: #d4a574;
+            --bg-start: #f8e9d2;
+            --bg-end: #3d2f5f;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            color: var(--text-color);
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, var(--bg-start), var(--bg-end));
+            transition: background 2s ease;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-start);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 1s ease;
+        }
+
+        .loading-text {
+            font-size: 2rem;
+            letter-spacing: 0.2rem;
+            opacity: 0;
+            animation: fadeIn 2s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-color);
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--accent-color);
+            transform: scale(1.5);
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Canvas Backgrounds */
+        .canvas-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: 0.1rem;
+            color: var(--text-color);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            letter-spacing: 0.05rem;
+            color: var(--text-color);
+        }
+
+        .poem {
+            max-width: 800px;
+            text-align: center;
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            line-height: 1.8;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .quote {
+            font-style: italic;
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            max-width: 700px;
+            text-align: center;
+            margin: 2rem auto;
+            padding: 20px;
+            border-left: 3px solid var(--accent-color);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Typewriter Effect */
+        .typewriter {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 3px solid var(--accent-color);
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: var(--accent-color) }
+        }
+
+        /* Parallax Elements */
+        .parallax-element {
+            position: absolute;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .floating-clock {
+            width: 100px;
+            height: 100px;
+            border: 3px solid var(--accent-color);
+            border-radius: 50%;
+            top: 20%;
+            left: 10%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-clock::before,
+        .floating-clock::after {
+            content: '';
+            position: absolute;
+            background: var(--accent-color);
+            transform-origin: bottom;
+        }
+
+        .floating-clock::before {
+            width: 3px;
+            height: 30px;
+            top: 20px;
+            left: 48px;
+            animation: rotate 60s linear infinite;
+        }
+
+        .floating-clock::after {
+            width: 2px;
+            height: 20px;
+            top: 30px;
+            left: 48px;
+            animation: rotate 5s linear infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Particle Container */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--accent-color);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float-up 10s linear infinite;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Star Field */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-dots {
+                right: 15px;
+            }
+
+            .sound-toggle {
+                width: 40px;
+                height: 40px;
+                top: 15px;
+                right: 15px;
+            }
+
+            .floating-clock {
+                width: 60px;
+                height: 60px;
+            }
+
+            .quote {
+                padding: 15px;
+            }
+        }
+
+        /* Scroll Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--accent-color);
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+
+        /* Time Display */
+        .time-display {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Chapter Indicator */
+        .chapter-indicator {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">Whispers of Time</div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Sound Toggle -->
+    <div class="sound-toggle" id="soundToggle">
+        <svg id="soundOn" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg id="soundOff" viewBox="0 0 24 24" style="display: none;">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+    </div>
+
+    <!-- Navigation Dots -->
+    <div class="nav-dots">
+        <div class="nav-dot active" data-section="0"></div>
+        <div class="nav-dot" data-section="1"></div>
+        <div class="nav-dot" data-section="2"></div>
+        <div class="nav-dot" data-section="3"></div>
+        <div class="nav-dot" data-section="4"></div>
+    </div>
+
+    <!-- Time Display -->
+    <div class="time-display" id="timeDisplay">00:00:00</div>
+
+    <!-- Section 1: Dawn -->
+    <section class="section visible" id="section0">
+        <div class="chapter-indicator">Chapter I</div>
+        <canvas class="canvas-bg" id="canvas1"></canvas>
+        <div class="particles" id="particles1"></div>
+        <h1 class="typewriter">Whispers of Time</h1>
+        <div class="poem">
+            In the quiet moments between heartbeats,<br>
+            Time flows like a river of memories,<br>
+            Carrying echoes of yesterday<br>
+            Into the embrace of tomorrow.
+        </div>
+        <div class="quote">
+            "Time is the wisest counselor of all." — Pericles
+        </div>
+        <div class="parallax-element floating-clock"></div>
+    </section>
+
+    <!-- Section 2: Morning -->
+    <section class="section" id="section1">
+        <div class="chapter-indicator">Chapter II</div>
+        <canvas class="canvas-bg" id="canvas2"></canvas>
+        <div class="particles" id="particles2"></div>
+        <h2>The Memory Keeper</h2>
+        <div class="poem">
+            Each moment captured in amber light,<br>
+            A photograph of feelings long past,<br>
+            The keeper of dreams and forgotten songs,<br>
+            Dancing through corridors of time.
+        </div>
+        <div class="quote">
+            "The past is never dead. It's not even past." — William Faulkner
+        </div>
+    </section>
+
+    <!-- Section 3: Afternoon -->
+    <section class="section" id="section2">
+        <div class="chapter-indicator">Chapter III</div>
+        <canvas class="canvas-bg" id="canvas3"></canvas>
+        <div class="particles" id="particles3"></div>
+        <h2>Clockwork Dreams</h2>
+        <div class="poem">
+            Gears of destiny turning slowly,<br>
+            Each tooth a choice, each rotation a fate,<br>
+            In the machinery of existence,<br>
+            We find our purpose in the pattern.
+        </div>
+        <div class="quote">
+            "Time is what we want most, but what we use worst." — William Penn
+        </div>
+    </section>
+
+    <!-- Section 4: Evening -->
+    <section class="section" id="section3">
+        <div class="chapter-indicator">Chapter IV</div>
+        <canvas class="canvas-bg" id="canvas4"></canvas>
+        <div class="particles" id="particles4"></div>
+        <h2>Twilight Reflections</h2>
+        <div class="poem">
+            As day surrenders to night's embrace,<br>
+            Shadows lengthen and colors fade,<br>
+            In this liminal space between worlds,<br>
+            Time holds its breath in reverence.
+        </div>
+        <div class="quote">
+            "Time is the fire in which we burn." — Delmore Schwartz
+        </div>
+    </section>
+
+    <!-- Section 5: Night -->
+    <section class="section" id="section4">
+        <div class="chapter-indicator">Chapter V</div>
+        <canvas class="canvas-bg" id="canvas5"></canvas>
+        <div class="particles" id="particles5"></div>
+        <h2>Eternal Night</h2>
+        <div class="poem">
+            In the depth of midnight's silence,<br>
+            Stars whisper ancient secrets,<br>
+            Time dissolves into infinity,<br>
+            And we become one with the cosmos.
+        </div>
+        <div class="quote">
+            "Time is the longest distance between two places." — Tennessee Williams
+        </div>
+    </section>
+
+    <!-- Audio Element -->
+    <audio id="ambientSound" loop>
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+    </audio>
+
+    <script>
+        // Initialize variables
+        let soundEnabled = false;
+        let currentSection = 0;
+        const sections = document.querySelectorAll('.section');
+        const navDots = document.querySelectorAll('.nav-dot');
+        const progressBar = document.getElementById('progressBar');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const soundToggle = document.getElementById('soundToggle');
+        const soundOn = document.getElementById('soundOn');
+        const soundOff = document.getElementById('soundOff');
+        const ambientSound = document.getElementById('ambientSound');
+        const loadingScreen = document.getElementById('loadingScreen');
+
+        // Remove loading screen after page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 1000);
+            }, 1500);
+        });
+
+        // Update time display
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            timeDisplay.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Sound toggle functionality
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                ambientSound.play().catch(e => console.log('Audio play failed:', e));
+                soundOn.style.display = 'none';
+                soundOff.style.display = 'block';
+            } else {
+                ambientSound.pause();
+                soundOn.style.display = 'block';
+                soundOff.style.display = 'none';
+            }
+        });
+
+        // Intersection Observer for section visibility
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px'
+        };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    const sectionId = parseInt(entry.target.id.replace('section', ''));
+                    updateActiveSection(sectionId);
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        // Update active section and navigation
+        function updateActiveSection(sectionIndex) {
+            currentSection = sectionIndex;
+            navDots.forEach((dot, index) => {
+                if (index === sectionIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+            updateBackgroundColors(sectionIndex);
+        }
+
+        // Update background colors based on scroll position
+        function updateBackgroundColors(sectionIndex) {
+            const colors = [
+                { start: '#f8e9d2', end: '#e8d4b0' }, // Dawn
+                { start: '#e8d4b0', end: '#c9a97e' }, // Morning
+                { start: '#c9a97e', end: '#a67c52' }, // Afternoon
+                { start: '#a67c52', end: '#7c5e99' }, // Evening
+                { start: '#7c5e99', end: '#3d2f5f' }  // Night
+            ];
+            
+            const colorSet = colors[sectionIndex];
+            document.body.style.background = `linear-gradient(to bottom, ${colorSet.start}, ${colorSet.end})`;
+        }
+
+        // Navigation dots click handlers
+        navDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                sections[index].scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Update progress bar on scroll
+        window.addEventListener('scroll', () => {
+            const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPosition = window.scrollY;
+            const progress = (scrollPosition / scrollHeight) * 100;
+            progressBar.style.width = `${progress}%`;
+        });
+
+        // Create particles
+        function createParticles(containerId, count = 30) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = `${Math.random() * 5 + 2}px`;
+                particle.style.height = particle.style.width;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 10}s`;
+                particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                container.appendChild(particle);
+            }
+        }
+
+        // Create stars
+        function createStars(canvasId, count = 100) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const stars = [];
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2,
+                    opacity: Math.random(),
+                    twinkleSpeed: Math.random() * 0.05
+                });
+            }
+            
+            function animateStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                stars.forEach(star => {
+                    star.opacity += star.twinkleSpeed;
+                    if (star.opacity > 1 || star.opacity < 0) {
+                        star.twinkleSpeed = -star.twinkleSpeed;
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.fill();
+                });
+                
+                requestAnimationFrame(animateStars);
+            }
+            
+            animateStars();
+        }
+
+        // Create clockwork gears animation
+        function createClockwork(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const gears = [];
+            for (let i = 0; i < 5; i++) {
+                gears.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 50 + 20,
+                    teeth: Math.floor(Math.random() * 10) + 8,
+                    rotation: 0,
+                    speed: (Math.random() - 0.5) * 0.02
+                });
+            }
+            
+            function drawGear(gear) {
+                ctx.save();
+                ctx.translate(gear.x, gear.y);
+                ctx.rotate(gear.rotation);
+                
+                ctx.beginPath();
+                for (let i = 0; i < gear.teeth; i++) {
+                    const angle = (i / gear.teeth) * Math.PI * 2;
+                    const nextAngle = ((i + 1) / gear.teeth) * Math.PI * 2;
+                    
+                    ctx.lineTo(
+                        Math.cos(angle) * gear.radius,
+                        Math.sin(angle) * gear.radius
+                    );
+                    ctx.lineTo(
+                        Math.cos(angle + 0.1) * (gear.radius + 10),
+                        Math.sin(angle + 0.1) * (gear.radius + 10)
+                    );
+                    ctx.lineTo(
+                        Math.cos(nextAngle - 0.1) * (gear.radius + 10),
+                        Math.sin(nextAngle - 0.1) * (gear.radius + 10)
+                    );
+                }
+                ctx.closePath();
+                ctx.strokeStyle = 'rgba(212, 165, 116, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+            
+            function animateGears() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                gears.forEach(gear => {
+                    gear.rotation += gear.speed;
+                    drawGear(gear);
+                });
+                
+                requestAnimationFrame(animateGears);
+            }
+            
+            animateGears();
+        }
+
+        // Initialize animations for each section
+        createParticles('particles1', 20);
+        createClockwork('canvas2');
+        createStars('canvas3', 50);
+        createParticles('particles4', 40);
+        createStars('canvas5', 150);
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            // Recreate canvas animations on resize
+            document.querySelectorAll('.canvas-bg').forEach(canvas => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        });
+
+        // Parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX / window.innerWidth - 0.5;
+            const mouseY = e.clientY / window.innerHeight - 0.5;
+            
+            document.querySelectorAll('.parallax-element').forEach(element => {
+                const speed = element.dataset.speed || 5;
+                element.style.transform = `translate(${mouseX * speed}px, ${mouseY * speed}px)`;
+            });
+        });
+
+        // Add smooth scroll behavior
+        document.documentElement.style.scrollBehavior = 'smooth';
+    </script>
+</body>
+</html>

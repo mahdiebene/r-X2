@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of Time</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&family=Crimson+Text:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --dawn-pink: #FFB6C1;
+            --dawn-amber: #FFE4B5;
+            --dawn-gold: #F0E68C;
+            --morning-blue: #E6F3FF;
+            --morning-lavender: #E6E6FA;
+            --morning-pearl: #F8F8FF;
+            --midday-sky: #87CEEB;
+            --midday-white: #FAFAFA;
+            --midday-silver: #C0C0C0;
+            --afternoon-blue: #4682B4;
+            --afternoon-gray: #D3D3D3;
+            --afternoon-bronze: #CD7F32;
+            --twilight-purple: #663399;
+            --twilight-indigo: #4B0082;
+            --twilight-gold: #B8860B;
+            --midnight-dark: #191970;
+            --midnight-charcoal: #36454F;
+            --midnight-silver: #F5F5F5;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, var(--dawn-pink) 0%, var(--midnight-dark) 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        
+        /* Navigation */
+        .nav-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .audio-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .audio-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .audio-toggle.playing {
+            background: rgba(255, 182, 193, 0.3);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.5);
+        }
+        
+        .progress-dots {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .progress-dot.active {
+            background: var(--dawn-gold);
+            box-shadow: 0 0 15px rgba(240, 230, 140, 0.6);
+            transform: scale(1.3);
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('hero-time-portal.png');
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.7);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--dawn-gold), var(--morning-pearl), var(--midnight-silver));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .hero-subtitle {
+            font-family: 'Crimson Text', serif;
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-style: italic;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        /* Chapter Sections */
+        .chapter {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            background: transparent;
+        }
+        
+        .chapter-content {
+            max-width: 800px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .chapter-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 600;
+            margin-bottom: 30px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .chapter-text {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .chapter-quote {
+            font-family: 'Crimson Text', serif;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-style: italic;
+            padding: 30px;
+            margin: 40px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--dawn-gold);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .chapter-quote:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Background Elements */
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .chapter-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-size: cover;
+            background-position: center;
+            filter: blur(2px);
+        }
+        
+        /* Color transitions for chapters */
+        .chapter.dawn { background: linear-gradient(135deg, var(--dawn-pink), var(--dawn-amber)); }
+        .chapter.morning { background: linear-gradient(135deg, var(--morning-blue), var(--morning-lavender)); }
+        .chapter.midday { background: linear-gradient(135deg, var(--midday-sky), var(--midday-white)); }
+        .chapter.afternoon { background: linear-gradient(135deg, var(--afternoon-blue), var(--afternoon-gray)); }
+        .chapter.twilight { background: linear-gradient(135deg, var(--twilight-purple), var(--twilight-indigo)); }
+        .chapter.midnight { background: linear-gradient(135deg, var(--midnight-dark), var(--midnight-charcoal)); }
+        
+        /* Footer */
+        .footer {
+            padding: 60px 20px;
+            text-align: center;
+            background: var(--midnight-dark);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .footer-text {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.1rem;
+            font-style: italic;
+            opacity: 0.8;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                top: 15px;
+                right: 15px;
+            }
+            
+            .audio-toggle {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .progress-dots {
+                gap: 8px;
+            }
+            
+            .progress-dot {
+                width: 10px;
+                height: 10px;
+            }
+            
+            .chapter {
+                padding: 60px 15px;
+            }
+            
+            .chapter-quote {
+                padding: 20px;
+                margin: 30px 0;
+            }
+        }
+        
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--midnight-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 1s ease;
+        }
+        
+        .loading-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--dawn-gold);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="loading-text">Whispers of Time</div>
+    </div>
+    
+    <!-- Navigation -->
+    <div class="nav-container">
+        <div class="audio-toggle" id="audioToggle" title="Toggle ambient sound">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+        </div>
+        <div class="progress-dots">
+            <div class="progress-dot active" data-chapter="0"></div>
+            <div class="progress-dot" data-chapter="1"></div>
+            <div class="progress-dot" data-chapter="2"></div>
+            <div class="progress-dot" data-chapter="3"></div>
+            <div class="progress-dot" data-chapter="4"></div>
+            <div class="progress-dot" data-chapter="5"></div>
+            <div class="progress-dot" data-chapter="6"></div>
+        </div>
+    </div>
+    
+    <!-- Floating Particles Background -->
+    <div class="floating-particles" id="particles"></div>
+    
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero">
+        <div class="hero-background"></div>
+        <div class="hero-content">
+            <h1 class="hero-title" id="heroTitle">Whispers of Time</h1>
+            <p class="hero-subtitle" id="heroSubtitle">A journey through the ethereal corridors of memory and dreams</p>
+        </div>
+        <div class="scroll-indicator">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 13l3 3 7-7"/>
+                <path d="M12 18V6"/>
+            </svg>
+        </div>
+    </section>
+    
+    <!-- Chapter 1: Dawn -->
+    <section class="chapter dawn" id="chapter1">
+        <div class="chapter-content">
+            <h2 class="chapter-title">Time Begins Its Whisper</h2>
+            <p class="chapter-text">
+                In the gentle embrace of dawn, when the world holds its breath between night and day, 
+                time reveals its first secret: that every moment is both a beginning and an eternity.
+            </p>
+            <div class="chapter-quote">
+                "Time is not a river that flows, but an ocean in which we drift."
+            </div>
+            <p class="chapter-text">
+                The clockwork of the universe ticks in rhythms too vast for human hearts, 
+                yet we feel its pulse in every trembling sunrise, every whispered promise of a new day.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Chapter 2: Morning -->
+    <section class="chapter morning" id="chapter2">
+        <div class="chapter-content">
+            <h2 class="chapter-title">Memories Crystallize</h2>
+            <p class="chapter-text">
+                As morning light filters through the veil of sleep, memories awaken like dewdrops on spider silk. 
+                Each one catches the light differently, refracting moments into prisms of colored time.
+            </p>
+            <div class="chapter-quote">
+                "We are made of memories, each one a tiny star in the constellation of our being."
+            </div>
+            <p class="chapter-text">
+                In this crystalline hour, past and present merge like watercolor on wet paper, 
+                bleeding into each other until the boundaries blur and time becomes a single, shimmering moment.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Chapter 3: Midday -->
+    <section class="chapter midday" id="chapter3">
+        <div class="chapter-content">
+            <h2 class="chapter-title">Dreams Take Flight</h2>
+            <p class="chapter-text">
+                At the zenith of day, when shadows retreat and light reigns supreme, 
+                dreams unfold their wings and test the air. This is the hour of possibility, 
+                when time seems to pause and hold its breath.
+            </p>
+            <div class="chapter-quote">
+                "In the bright silence of noon, even impossible dreams cast shadows."
+            </div>
+            <p class="chapter-text">
+                The machinery of hope clicks into gear, each thought a gear tooth engaging with the next, 
+                building momentum for journeys that exist only in the mind's eye—yet are as real as any destination.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Chapter 4: Afternoon -->
+    <section class="chapter afternoon" id="chapter4">
+        <div class="chapter-content">
+            <h2 class="chapter-title">The Weight of Moments</h2>
+            <p class="chapter-text">
+                As the day matures, time gains weight and substance. Each moment presses against the next, 
+                creating the gravity that holds us to our lives. In this amber light, everything becomes more real, 
+                more solid, more precious.
+            </p>
+            <div class="chapter-quote">
+                "Time's true measure is not in hours, but in the weight of moments that take our breath away."
+            </div>
+            <p class="chapter-text">
+                The clock ticks louder now, each second a small eternity, each minute a monument to the art of living. 
+                We walk through time like swimmers in honey, each movement deliberate, each choice magnified.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Chapter 5: Twilight -->
+    <section class="chapter twilight" id="chapter5">
+        <div class="chapter-content">
+            <h2 class="chapter-title">Echoes of Eternity</h2>
+            <p class="chapter-text">
+                In the purple hour between day and night, time reveals its greatest mystery: 
+                that every ending is also a beginning, every sunset a sunrise somewhere else.
+            </p>
+            <div class="chapter-quote">
+                "Twilight is the pause between heartbeats, the silence between notes, the space where time breathes."
+            </div>
+            <p class="chapter-text">
+                The gears of the cosmos shift into a different rhythm, and we feel the pull of something larger— 
+                the echo of eternity in the fading light, the whisper of forever in the evening breeze.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Chapter 6: Midnight -->
+    <section class="chapter midnight" id="chapter6">
+        <div class="chapter-content">
+            <h2 class="chapter-title">Time Sleeps, Memory Awakens</h2>
+            <p class="chapter-text">
+                In the deepest hour, when the world dreams and time itself seems to sleep, 
+                memory takes up the thread of consciousness. This is when we truly understand: 
+                we are not just passing through time, but time is passing through us.
+            </p>
+            <div class="chapter-quote">
+                "In the silence of midnight, we hear the true whisper of time: that we are its voice, its song, its story."
+            </div>
+            <p class="chapter-text">
+                And as dawn approaches again, we realize that time was never our enemy, 
+                but our most faithful companion—marking not our mortality, but our participation in the eternal dance.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-text">Time whispers, memory answers, dreams remember</p>
+    </footer>
+    
+    <!-- Audio Element -->
+    <audio id="ambientAudio" loop>
+        <source src="whispers-ambient.mp3" type="audio/mpeg">
+    </audio>
+    
+    <script>
+        // Global variables
+        let isAudioPlaying = false;
+        let currentChapter = 0;
+        let typedInstances = [];
+        let particleSystem;
+        
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+        
+        function initializeApp() {
+            // Hide loading screen
+            setTimeout(() => {
+                const loading = document.getElementById('loading');
+                loading.style.opacity = '0';
+                setTimeout(() => loading.style.display = 'none', 1000);
+            }, 2000);
+            
+            // Initialize components
+            initializeAudio();
+            initializeScrollAnimations();
+            initializeTypewriter();
+            initializeParticles();
+            initializeProgressDots();
+            
+            // Start hero animations
+            animateHero();
+        }
+        
+        function initializeAudio() {
+            const audioToggle = document.getElementById('audioToggle');
+            const audio = document.getElementById('ambientAudio');
+            
+            audioToggle.addEventListener('click', function() {
+                if (isAudioPlaying) {
+                    audio.pause();
+                    audioToggle.classList.remove('playing');
+                } else {
+                    audio.play().catch(e => console.log('Audio play failed:', e));
+                    audioToggle.classList.add('playing');
+                }
+                isAudioPlaying = !isAudioPlaying;
+            });
+        }
+        
+        function initializeScrollAnimations() {
+            const chapters = document.querySelectorAll('.chapter');
+            const progressDots = document.querySelectorAll('.progress-dot');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const chapterIndex = Array.from(chapters).indexOf(entry.target) + 1;
+                        currentChapter = chapterIndex;
+                        updateProgressDots(chapterIndex);
+                        animateChapter(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.5,
+                rootMargin: '-100px 0px'
+            });
+            
+            chapters.forEach(chapter => observer.observe(chapter));
+        }
+        
+        function animateChapter(chapter) {
+            const title = chapter.querySelector('.chapter-title');
+            const text = chapter.querySelectorAll('.chapter-text');
+            const quote = chapter.querySelector('.chapter-quote');
+            
+            // Animate title
+            anime({
+                targets: title,
+                opacity: [0, 1],
+                translateY: [50, 0],
+                duration: 1000,
+                easing: 'easeOutQuart',
+                delay: 200
+            });
+            
+            // Animate text paragraphs
+            anime({
+                targets: text,
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 800,
+                easing: 'easeOutQuart',
+                delay: anime.stagger(300, {start: 600})
+            });
+            
+            // Animate quote
+            anime({
+                targets: quote,
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 800,
+                easing: 'easeOutQuart',
+                delay: 1200
+            });
+        }
+        
+        function initializeTypewriter() {
+            // Hero title typewriter effect
+            const heroTitle = document.getElementById('heroTitle');
+            const heroSubtitle = document.getElementById('heroSubtitle');
+            
+            // Store initial text
+            const titleText = heroTitle.textContent;
+            const subtitleText = heroSubtitle.textContent;
+            
+            // Clear text for typewriter effect
+            heroTitle.innerHTML = '';
+            heroSubtitle.innerHTML = '';
+            
+            // Create typewriter for title
+            setTimeout(() => {
+                const titleTyped = new Typed('#heroTitle', {
+                    strings: [titleText],
+                    typeSpeed: 80,
+                    showCursor: false,
+                    onComplete: function(self) {
+                        // Start subtitle after title completes
+                        setTimeout(() => {
+                            const subtitleTyped = new Typed('#heroSubtitle', {
+                                strings: [subtitleText],
+                                typeSpeed: 40,
+                                showCursor: false
+                            });
+                        }, 300);
+                    }
+                });
+            }, 2500);
+        }
+        
+        function initializeParticles() {
+            // P5.js particle system
+            new p5(function(p) {
+                let particles = [];
+                let numParticles = 50;
+                
+                p.setup = function() {
+                    const canvas = p.createCanvas(p.windowWidth, p.windowHeight);
+                    canvas.parent('particles');
+                    canvas.style('position', 'fixed');
+                    canvas.style('top', '0');
+                    canvas.style('left', '0');
+                    canvas.style('z-index', '1');
+                    canvas.style('pointer-events', 'none');
+                    
+                    // Create particles
+                    for (let i = 0; i < numParticles; i++) {
+                        particles.push({
+                            x: p.random(p.width),
+                            y: p.random(p.height),
+                            vx: p.random(-0.5, 0.5),
+                            vy: p.random(-0.5, 0.5),
+                            size: p.random(2, 6),
+                            opacity: p.random(0.3, 0.8)
+                        });
+                    }
+                };
+                
+                p.draw = function() {
+                    p.clear();
+                    
+                    // Update and draw particles
+                    particles.forEach(particle => {
+                        // Update position
+                        particle.x += particle.vx;
+                        particle.y += particle.vy;
+                        
+                        // Wrap around screen
+                        if (particle.x < 0) particle.x = p.width;
+                        if (particle.x > p.width) particle.x = 0;
+                        if (particle.y < 0) particle.y = p.height;
+                        if (particle.y > p.height) particle.y = 0;
+                        
+                        // Draw particle
+                        p.fill(255, 255, 255, particle.opacity * 255);
+                        p.noStroke();
+                        p.ellipse(particle.x, particle.y, particle.size);
+                    });
+                };
+                
+                p.windowResized = function() {
+                    p.resizeCanvas(p.windowWidth, p.windowHeight);
+                };
+            });
+        }
+        
+        function initializeProgressDots() {
+            const dots = document.querySelectorAll('.progress-dot');
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    scrollToChapter(index);
+                });
+            });
+        }
+        
+        function scrollToChapter(chapterIndex) {
+            let target;
+            if (chapterIndex === 0) {
+                target = document.getElementById('hero');
+            } else {
+                target = document.getElementById(`chapter${chapterIndex}`);
+            }
+            
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function updateProgressDots(activeIndex) {
+            const dots = document.querySelectorAll('.progress-dot');
+            dots.forEach((dot, index) => {
+                if (index === activeIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+        
+        function animateHero() {
+            // Animate hero elements
+            anime({
+                targets: '.hero-background',
+                opacity: [0, 0.7],
+                duration: 2000,
+                easing: 'easeOutQuart'
+            });
+            
+            anime({
+                targets: '.scroll-indicator',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 1000,
+                easing: 'easeOutQuart',
+                delay: 4000
+            });
+        }
+        
+        // Quote interaction
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('chapter-quote')) {
+                // Add glow effect
+                e.target.style.boxShadow = '0 0 30px rgba(240, 230, 140, 0.8)';
+                setTimeout(() => {
+                    e.target.style.boxShadow = '';
+                }, 1000);
+            }
+        });
+        
+        // Smooth scroll behavior for better experience
+        document.documentElement.style.scrollBehavior = 'smooth';
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // Recalculate animations if needed
+            if (window.innerWidth < 768) {
+                // Mobile-specific adjustments
+                document.body.style.fontSize = '14px';
+            } else {
+                document.body.style.fontSize = '16px';
+            }
+        });
+    </script>
+</body>
+</html>

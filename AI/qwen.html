@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of Time</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            color: white;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            position: relative;
+        }
+
+        #sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        #sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content {
+            max-width: 800px;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        .quote {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            margin: 2rem 0;
+            font-weight: 300;
+            position: relative;
+        }
+
+        .quote::before,
+        .quote::after {
+            content: '"';
+            font-size: 2.5rem;
+            opacity: 0.6;
+        }
+
+        .author {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Stars */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Gears */
+        .gears {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .gear {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        .gear::before,
+        .gear::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        .gear::after {
+            width: 60%;
+            height: 60%;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            .quote {
+                font-size: 1.4rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .quote {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Loading screen */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        #loading.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            font-size: 1.5rem;
+            color: white;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <div class="loader">Awakening the whispers...</div>
+    </div>
+
+    <div id="sound-toggle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 11h10l-1.5 5H3z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 5.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+    </div>
+
+    <div class="section" id="section1">
+        <div class="content">
+            <h1>Whispers of Time</h1>
+            <div class="subtitle">A journey through memory, dreams, and the eternal flow</div>
+        </div>
+        <div class="particles" id="particles1"></div>
+    </div>
+
+    <div class="section" id="section2">
+        <div class="content">
+            <div class="quote">Time is a river that carries me along, but I am the river.</div>
+            <div class="author">— Jorge Luis Borges</div>
+        </div>
+        <div class="gears" id="gears1"></div>
+    </div>
+
+    <div class="section" id="section3">
+        <div class="content">
+            <div class="quote">The past is never dead. It's not even past.</div>
+            <div class="author">— William Faulkner</div>
+        </div>
+        <div class="particles" id="particles2"></div>
+    </div>
+
+    <div class="section" id="section4">
+        <div class="content">
+            <div class="quote">We are the stories we tell ourselves about ourselves.</div>
+            <div class="author">— Joan Didion</div>
+        </div>
+        <div class="stars" id="stars1"></div>
+    </div>
+
+    <div class="section" id="section5">
+        <div class="content">
+            <div class="quote">Time is the substance I am made of. Time is a river which sweeps me along, but I am the river.</div>
+            <div class="author">— Jorge Luis Borges</div>
+        </div>
+        <div class="gears" id="gears2"></div>
+    </div>
+
+    <div class="section" id="section6">
+        <div class="content">
+            <h1>Eternal</h1>
+            <div class="subtitle">The whispers never cease...</div>
+        </div>
+        <div class="particles" id="particles3"></div>
+        <div class="stars" id="stars2"></div>
+    </div>
+
+    <script>
+        // Ambient sound
+        let audioContext;
+        let oscillator;
+        let gainNode;
+        let isPlaying = false;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                oscillator = audioContext.createOscillator();
+                gainNode = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(0.5, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+            }
+        }
+
+        function toggleSound() {
+            const toggleBtn = document.getElementById('sound-toggle');
+            if (!isPlaying) {
+                initAudio();
+                oscillator.start();
+                isPlaying = true;
+                toggleBtn.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                        <line x1="1" y1="23" x2="23" y2="1"></line>
+                    </svg>
+                `;
+            } else {
+                oscillator.stop();
+                isPlaying = false;
+                toggleBtn.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 11h10l-1.5 5H3z"></path>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 5.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                `;
+            }
+        }
+
+        document.getElementById('sound-toggle').addEventListener('click', toggleSound);
+
+        // Create particles
+        function createParticles(container, count = 50, sizeRange = [1, 3], speedRange = [2, 8]) {
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * (sizeRange[1] - sizeRange[0]) + sizeRange[0];
+                const left = Math.random() * 100;
+                const duration = Math.random() * (speedRange[1] - speedRange[0]) + speedRange[0];
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}%`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Create stars
+        function createStars(container, count = 100) {
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const size = Math.random() * 2 + 1;
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const delay = Math.random() * 5;
+                
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${left}%`;
+                star.style.top = `${top}%`;
+                star.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(star);
+            }
+        }
+
+        // Create gears
+        function createGears(container, count = 3) {
+            for (let i = 0; i < count; i++) {
+                const gear = document.createElement('div');
+                gear.className = 'gear';
+                
+                const size = Math.random() * 100 + 50;
+                const left = Math.random() * 80 + 10;
+                const top = Math.random() * 80 + 10;
+                const duration = Math.random() * 30 + 10;
+                const direction = Math.random() > 0.5 ? 1 : -1;
+                
+                gear.style.width = `${size}px`;
+                gear.style.height = `${size}px`;
+                gear.style.left = `${left}%`;
+                gear.style.top = `${top}%`;
+                gear.style.animationDuration = `${duration}s`;
+                gear.style.animationDirection = direction > 0 ? 'normal' : 'reverse';
+                
+                container.appendChild(gear);
+            }
+        }
+
+        // Initialize visual elements
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles(document.getElementById('particles1'), 80, [1, 4], [3, 10]);
+            createGears(document.getElementById('gears1'), 4);
+            createParticles(document.getElementById('particles2'), 60, [0.5, 2], [4, 12]);
+            createStars(document.getElementById('stars1'), 150);
+            createGears(document.getElementById('gears2'), 3);
+            createParticles(document.getElementById('particles3'), 100, [0.5, 3], [2, 8]);
+            createStars(document.getElementById('stars2'), 200);
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 2000);
+        });
+
+        // Scroll-based animations and color transitions
+        let currentSection = 0;
+        const sections = document.querySelectorAll('.section');
+        const colorStops = [
+            { start: 0, colors: ['#1a1a2e', '#16213e'] }, // Deep blue
+            { start: 1, colors: ['#4a00e0', '#8e2de2'] }, // Purple
+            { start: 2, colors: ['#ff6b6b', '#ffa500'] }, // Orange/Red
+            { start: 3, colors: ['#00c9ff', '#92fe9d'] }, // Teal/Green
+            { start: 4, colors: ['#667eea', '#764ba2'] }, // Indigo
+            { start: 5, colors: ['#0f2027', '#203a43', '#2c5364'] } // Dark gradient
+        ];
+
+        function updateBackground(scrollTop) {
+            const windowHeight = window.innerHeight;
+            const scrollRatio = scrollTop / (document.body.scrollHeight - windowHeight);
+            const sectionIndex = Math.min(Math.floor(scrollRatio * sections.length), sections.length - 1);
+            
+            // Update active section for content animation
+            if (sectionIndex !== currentSection) {
+                currentSection = sectionIndex;
+                sections.forEach((section, index) => {
+                    const content = section.querySelector('.content');
+                    if (index <= sectionIndex) {
+                        content.classList.add('visible');
+                    }
+                });
+            }
+
+            // Find the appropriate color stop
+            let currentStop = colorStops[0];
+            let nextStop = colorStops[colorStops.length - 1];
+            
+            for (let i = 0; i < colorStops.length - 1; i++) {
+                if (sectionIndex >= colorStops[i].start && sectionIndex < colorStops[i + 1].start) {
+                    currentStop = colorStops[i];
+                    nextStop = colorStops[i + 1];
+                    break;
+                }
+            }
+
+            // Interpolate between colors
+            const sectionProgress = sectionIndex === colorStops.length - 1 ? 1 : 
+                (scrollRatio * sections.length - currentStop.start) / (nextStop.start - currentStop.start);
+            
+            const currentColors = currentStop.colors;
+            const nextColors = nextStop.colors;
+            
+            // For simplicity, use the first color of each array
+            const startColor = hexToRgb(currentColors[0]);
+            const endColor = hexToRgb(nextColors[0]);
+            
+            const r = Math.floor(startColor.r + (endColor.r - startColor.r) * sectionProgress);
+            const g = Math.floor(startColor.g + (endColor.g - startColor.g) * sectionProgress);
+            const b = Math.floor(startColor.b + (endColor.b - startColor.b) * sectionProgress);
+            
+            document.body.style.background = `linear-gradient(135deg, rgb(${r}, ${g}, ${b}), rgb(${Math.floor(r*0.8)}, ${Math.floor(g*0.8)}, ${Math.floor(b*0.8)}))`;
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 0, g: 0, b: 0 };
+        }
+
+        // Handle scroll events with throttling
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(() => {
+                    updateBackground(window.pageYOffset);
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            updateBackground(0);
+            // Show first section content immediately
+            document.querySelector('.section .content').classList.add('visible');
+        });
+    </script>
+</body>
+</html>
+

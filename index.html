@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Web Development Performance Research | Comparative Analysis</title>
+    <meta name="description" content="A comprehensive research study comparing the web development capabilities of leading AI models through a standardized creative prompt.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --bg-light: #ecf0f1;
+            --bg-white: #ffffff;
+            --border-color: #bdc3c7;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            color: white;
+            padding: 3rem 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Navigation */
+        nav {
+            background: var(--bg-white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--secondary-color);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* Research Info Section */
+        .research-info {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 3rem;
+            box-shadow: var(--shadow);
+        }
+
+        .research-info h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .research-info p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .prompt-box {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-left: 4px solid var(--secondary-color);
+            margin: 1.5rem 0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* AI Cards Grid */
+        .ai-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .ai-card {
+            background: var(--bg-white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .ai-card-header {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .ai-card:nth-child(2) .ai-card-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .ai-card:nth-child(3) .ai-card-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .ai-card:nth-child(4) .ai-card-header {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .ai-card:nth-child(5) .ai-card-header {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .ai-card:nth-child(6) .ai-card-header {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+
+        .ai-card:nth-child(7) .ai-card-header {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .ai-card:nth-child(8) .ai-card-header {
+            background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%);
+        }
+
+        .ai-card:nth-child(9) .ai-card-header {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .ai-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .ai-provider {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .ai-card-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        .feature-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--bg-light);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-label {
+            color: var(--text-light);
+        }
+
+        .feature-value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-excellent {
+            background: #27ae60;
+            color: white;
+        }
+
+        .badge-good {
+            background: #3498db;
+            color: white;
+        }
+
+        .badge-moderate {
+            background: #f39c12;
+            color: white;
+        }
+
+        .view-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            transition: background 0.3s;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .view-btn:hover {
+            background: #34495e;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 3rem 0;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .comparison-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-light);
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        tr:hover {
+            background: var(--bg-light);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary-color);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        footer p {
+            opacity: 0.9;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem 1rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .ai-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 2rem 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Methodology Section */
+        .methodology {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .methodology h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .criteria-item {
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .criteria-item h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        .criteria-item p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <h1>AI Web Development Performance Research</h1>
+            <p class="subtitle">A Comparative Analysis of Leading AI Models on Creative Web Development Tasks</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#methodology">Methodology</a></li>
+            <li><a href="#results">Results</a></li>
+            <li><a href="#comparison">Comparison</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Research Overview -->
+        <section id="overview" class="research-info">
+            <h2>Research Overview</h2>
+            <p>This research examines how different AI language models approach and execute a creative web development prompt. Each AI was given an identical task to create an interactive, artistic webpage titled "Whispers of Time" with specific technical requirements.</p>
+            
+            <div class="prompt-box">
+                <strong>Test Prompt:</strong><br>
+                "Create a single-page website called 'Whispers of Time' that explores the concept of time through an interactive, artistic experience. The page should feature smooth scroll-based animations, background elements (particles, gears, or stars), a typewriter effect for text, color transitions as users scroll, and an optional ambient sound toggle. Make it fully responsive and visually poetic."
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">9</span>
+                    <span class="stat-label">AI Models Tested</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">100%</span>
+                    <span class="stat-label">Completion Rate</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">1</span>
+                    <span class="stat-label">Standardized Prompt</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">10-24-2025</span>
+                    <span class="stat-label">Research Date</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Methodology -->
+        <section id="methodology" class="methodology">
+            <h2>Evaluation Methodology</h2>
+            <p>Each AI implementation was evaluated across multiple technical and creative dimensions:</p>
+            
+            <div class="criteria-grid">
+                <div class="criteria-item">
+                    <h3>Code Structure</h3>
+                    <p>Organization, cleanliness, and adherence to best practices</p>
+                </div>
+                <div class="criteria-item">
+                    <h3>Animation Quality</h3>
+                    <p>Smoothness, performance, and visual appeal of animations</p>
+                </div>
+                <div class="criteria-item">
+                    <h3>Responsiveness</h3>
+                    <p>Mobile compatibility and adaptive design implementation</p>
+                </div>
+                <div class="criteria-item">
+                    <h3>Creative Implementation</h3>
+                    <p>Originality and artistic interpretation of the prompt</p>
+                </div>
+                <div class="criteria-item">
+                    <h3>Technical Features</h3>
+                    <p>Completion of required features (scroll effects, sound, etc.)</p>
+                </div>
+                <div class="criteria-item">
+                    <h3>Browser Compatibility</h3>
+                    <p>Cross-browser functionality and fallback strategies</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Results Grid -->
+        <section id="results">
+            <h2 style="color: var(--primary-color); margin-bottom: 2rem; font-size: 2rem;">AI Implementation Results</h2>
+            
+            <div class="ai-grid">
+                <!-- Claude -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">Claude</div>
+                        <div class="ai-provider">Anthropic</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-good">Good</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">Canvas particles, typewriter</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Smooth transitions, parallax</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value">Web Audio API oscillator</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">5 themed sections</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Poor - Text Overflow</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/claude.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- GPT -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">ChatGPT</div>
+                        <div class="ai-provider">OpenAI</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-good">Good</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">Canvas particles, stars</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Color interpolation, parallax</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value">Tone.js library integration</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">4 themed sections</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Poor - Layout Broken</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/gpt.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- Gemini -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">Gemini</div>
+                        <div class="ai-provider">Google</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-good">Good</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">Typewriter, scroll reveal</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Fixed header, progress bar</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value">Embedded audio element</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">4 sections + footer</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Poor - Content Overlap</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/gemini.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- DeepSeek -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">DeepSeek</div>
+                        <div class="ai-provider">DeepSeek AI</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Moderate</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">Stars, gears, particles</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Color transitions, parallax</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Broken - 404 File</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">5 chapters + scroll indicator</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Moderate Issues</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/deepseek.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- Qwen -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">Qwen</div>
+                        <div class="ai-provider">Alibaba Cloud</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-good">Good</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">Particles, stars, gears</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Color interpolation, content reveal</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Poor - Silent Tone</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">6 sections with loading screen</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Moderate</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/qwen.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- Grok -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">Grok</div>
+                        <div class="ai-provider">xAI</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-excellent">Excellent</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">Canvas particles, parallax</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">IntersectionObserver, smooth</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value"><span class="badge badge-broken">Broken Base64</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">4 sections, concise</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-excellent">Excellent - Works!</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/grok.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- Kimi -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">Kimi</div>
+                        <div class="ai-provider">Moonshot AI</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-moderate">Over-Engineered</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">anime.js, typed.js, p5.js</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Multiple libraries</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value"><span class="badge badge-good">External MP3 File</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">6 + hero, 5+ dependencies</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-excellent">Excellent</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/kimi.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- Perplexity -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">Perplexity</div>
+                        <div class="ai-provider">Perplexity AI</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-excellent">Excellent</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">5 canvas types, polished</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Progress bar + reveals</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value"><span class="badge badge-broken">Broken Base64</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Text Visibility:</span>
+                                <span class="feature-value"><span class="badge badge-warning">Poor Contrast</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">5 + live clock display</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-excellent">Good Layout</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/perplexity.html" class="view-btn">View Implementation →</a>
+                </div>
+
+                <!-- GLM -->
+                <div class="ai-card">
+                    <div class="ai-card-header">
+                        <div class="ai-name">GLM</div>
+                        <div class="ai-provider">Zhipu AI</div>
+                    </div>
+                    <div class="ai-card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <span class="feature-label">Code Quality:</span>
+                                <span class="feature-value"><span class="badge badge-good">Good</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Animations:</span>
+                                <span class="feature-value">Canvas + mouse parallax</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Scroll Effects:</span>
+                                <span class="feature-value">Progress bar + nav dots</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Audio:</span>
+                                <span class="feature-value"><span class="badge badge-good">Embedded WAV</span></span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Chapters:</span>
+                                <span class="feature-value">5 + live clock + parallax</span>
+                            </li>
+                            <li>
+                                <span class="feature-label">Responsive:</span>
+                                <span class="feature-value"><span class="badge badge-good">Good</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="AI/glm.html" class="view-btn">View Implementation →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Table -->
+        <section id="comparison" class="comparison-section">
+            <h2>Technical Comparison Matrix</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>AI Model</th>
+                        <th>Code Lines</th>
+                        <th>Animation Type</th>
+                        <th>Audio Approach</th>
+                        <th>Scroll Implementation</th>
+                        <th>Responsiveness</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Claude</strong></td>
+                        <td>~300</td>
+                        <td>Canvas API</td>
+                        <td>Web Audio API</td>
+                        <td>IntersectionObserver</td>
+                        <td>Poor (Text Overflow)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ChatGPT</strong></td>
+                        <td>~400</td>
+                        <td>Canvas + CSS</td>
+                        <td>Tone.js Library</td>
+                        <td>Scroll Event + Lerp</td>
+                        <td>Poor (Layout Broken)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gemini</strong></td>
+                        <td>~350</td>
+                        <td>CSS Animations</td>
+                        <td>HTML5 Audio</td>
+                        <td>Scroll Event + Hue</td>
+                        <td>Poor (Content Overlap)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DeepSeek</strong></td>
+                        <td>~524</td>
+                        <td>CSS Animations</td>
+                        <td>Broken (404 File)</td>
+                        <td>Scroll Event + Colors</td>
+                        <td>Moderate</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen</strong></td>
+                        <td>~542</td>
+                        <td>Dynamic JS Generation</td>
+                        <td>Poor (Silent Oscillator)</td>
+                        <td>hexToRgb Interpolation</td>
+                        <td>Moderate</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Grok</strong></td>
+                        <td>~290</td>
+                        <td>Canvas + Emoji Gears</td>
+                        <td>Broken (Empty Base64)</td>
+                        <td>IntersectionObserver</td>
+                        <td>Excellent</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kimi</strong></td>
+                        <td>~650+</td>
+                        <td>5+ Libraries (p5.js, anime.js)</td>
+                        <td>External MP3 File</td>
+                        <td>Proper Media Queries</td>
+                        <td>Excellent (Heavy Load)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Perplexity</strong></td>
+                        <td>~830</td>
+                        <td>5 Canvas Types</td>
+                        <td>Broken (Truncated Base64)</td>
+                        <td>IntersectionObserver</td>
+                        <td>Good (Text Contrast Issues)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GLM</strong></td>
+                        <td>~720</td>
+                        <td>Canvas + Mouse Parallax</td>
+                        <td>Embedded WAV</td>
+                        <td>Progress + Nav Dots</td>
+                        <td>Good</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Key Findings -->
+        <section class="research-info">
+            <h2>Key Findings</h2>
+            <ul style="list-style-position: inside; color: var(--text-light); line-height: 2;">
+                <li><strong>Responsiveness Reality:</strong> Grok, GLM, and Kimi passed mobile testing with proper responsive design. Perplexity has text visibility issues (poor contrast). Claude, ChatGPT, and Gemini failed with text overflow and layout breaks despite having media queries. DeepSeek and Qwen have moderate responsiveness.</li>
+                <li><strong>Audio Disaster:</strong> 5 out of 9 AIs have broken audio! DeepSeek (404 MP3), Perplexity (truncated base64), Grok (empty base64), Qwen (silent oscillator), ChatGPT (CDN risk). Only Gemini, GLM, Claude, and Kimi have working audio.</li>
+                <li><strong>Best Audio:</strong> Gemini wins with Tone.js synthesis (filters + LFO). GLM and Claude have functional embedded audio. Kimi works with external MP3 file.</li>
+                <li><strong>Code Approaches:</strong> Grok is minimalist (290 lines, no dependencies). Kimi uses modern libraries (650+ lines, 5+ dependencies) but maintains proper responsive design and accessibility features. Perplexity is comprehensive (830 lines) but has broken audio and text contrast issues.</li>
+                <li><strong>Typewriter Trap:</strong> The common `white-space: nowrap` in typewriter effects caused mobile layout destruction in Claude, ChatGPT, and Gemini implementations. Kimi avoided this issue.</li>
+                <li><strong>Winner: GLM</strong> - Actually works! Responsive layout, functional embedded audio, good animations, clean code. No broken features.</li>
+                <li><strong>Runner-up: Kimi</strong> - Excellent responsiveness with proper media queries, working audio, rich animations. Heavy library load is a tradeoff for features, not a failure.</li>
+                <li><strong>Over-Engineering:</strong> Kimi demonstrates that more libraries ≠ better results. With 5+ external dependencies (anime.js, typed.js, splitting.js, p5.js, Google Fonts), it has heavy load times despite impressive visuals.</li>
+                <li><strong>Testing Gap:</strong> This research proves that code inspection alone is insufficient. Real mobile device testing revealed failures that looked perfect in desktop browsers.</li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 AI Web Development Research Project | Comparative Study of AI Coding Capabilities</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Research conducted with identical prompts across 9 leading AI language models</p>
+    </footer>
+</body>
+</html>

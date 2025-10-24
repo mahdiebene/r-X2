@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of Time</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            color: #f0f0f0;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f3460);
+            transition: background 1.5s ease;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        .nav-title {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .sound-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Sections */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chapter-content {
+            max-width: 800px;
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin: 2rem;
+        }
+
+        .chapter-number {
+            font-size: 1rem;
+            letter-spacing: 5px;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .chapter-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            font-weight: normal;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .chapter-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .quote {
+            font-style: italic;
+            font-size: 1.1rem;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-left: 2px solid rgba(255, 255, 255, 0.3);
+            text-align: left;
+        }
+
+        .author {
+            margin-top: 1rem;
+            text-align: right;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Background Elements */
+        .background-element {
+            position: absolute;
+            z-index: 1;
+        }
+
+        .stars {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        .gear {
+            font-size: 8rem;
+            color: rgba(255, 255, 255, 0.1);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+            opacity: 0.7;
+            transition: opacity 0.5s;
+        }
+
+        .scroll-text {
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 30px;
+            border: 2px solid white;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .scroll-arrow::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 8px;
+            background: white;
+            border-radius: 2px;
+            animation: scroll 2s infinite;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(-50%) translateY(0); opacity: 1; }
+            100% { transform: translateX(-50%) translateY(10px); opacity: 0; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .chapter-content {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .chapter-title {
+                font-size: 2rem;
+            }
+            
+            .chapter-text {
+                font-size: 1rem;
+            }
+            
+            .gear {
+                font-size: 5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chapter-content {
+                padding: 1rem;
+            }
+            
+            .chapter-title {
+                font-size: 1.8rem;
+            }
+            
+            .chapter-text {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-title">Whispers of Time</div>
+        <button class="sound-toggle" id="soundToggle">
+            <i class="fas fa-volume-mute"></i>
+        </button>
+    </nav>
+
+    <!-- Chapters -->
+    <section id="chapter1">
+        <div class="background-element stars" id="stars1"></div>
+        <div class="chapter-content">
+            <div class="chapter-number">Chapter I</div>
+            <h1 class="chapter-title">The Dawn of Moments</h1>
+            <p class="chapter-text" id="typewriter1">In the quiet before memory, time was but a promise. Each moment, a delicate petal yet to unfold, waiting for the breath of existence to give it form. Here, in the cradle of eternity, the first whispers began.</p>
+            <div class="quote">
+                "Time is a river, and memories are the pebbles that line its bed, smoothed by the current of passing moments."
+                <div class="author">- Anonymous</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="chapter2">
+        <div class="background-element stars" id="stars2"></div>
+        <div class="background-element gear" style="top: 10%; left: 10%;">
+            <i class="fas fa-cog"></i>
+        </div>
+        <div class="background-element gear" style="top: 70%; right: 15%;">
+            <i class="fas fa-cog"></i>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-number">Chapter II</div>
+            <h1 class="chapter-title">The Machinery of Memory</h1>
+            <p class="chapter-text" id="typewriter2">As consciousness dawned, the intricate clockwork of recollection began to turn. Gears of experience interlocked with springs of emotion, creating the delicate mechanism that would preserve our journey through the ages.</p>
+            <div class="quote">
+                "We are all clocks, counting down the moments until our springs unwind, yet in that unwinding, we create the music of our lives."
+                <div class="author">- L.M. Sinclair</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="chapter3">
+        <div class="background-element stars" id="stars3"></div>
+        <div id="particles"></div>
+        <div class="chapter-content">
+            <div class="chapter-number">Chapter III</div>
+            <h1 class="chapter-title">The Flow of Particles</h1>
+            <p class="chapter-text" id="typewriter3">Like dust motes dancing in a sunbeam, our experiences float through the corridors of time. Each particle a story, each collision a change in trajectory, weaving the tapestry of what we become.</p>
+            <div class="quote">
+                "Time is the substance from which I am made. Time is a river which carries me along, but I am the river; it is a tiger that devours me, but I am the tiger."
+                <div class="author">- Jorge Luis Borges</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="chapter4">
+        <div class="background-element stars" id="stars4"></div>
+        <div class="chapter-content">
+            <div class="chapter-number">Chapter IV</div>
+            <h1 class="chapter-title">The Fading of Stars</h1>
+            <p class="chapter-text" id="typewriter4">As twilight descends, the brightest constellations of our memories begin to dim. Yet in their fading, they create space for new patterns to form, new stories to be written in the velvety darkness of forgetting.</p>
+            <div class="quote">
+                "The past is never dead. It's not even past. All of us labor in webs spun long before we were born, webs of destiny and chance, of circumstance and mystery."
+                <div class="author">- William Faulkner</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="chapter5">
+        <div class="background-element stars" id="stars5"></div>
+        <div class="chapter-content">
+            <div class="chapter-number">Chapter V</div>
+            <h1 class="chapter-title">Echoes in the Void</h1>
+            <p class="chapter-text" id="typewriter5">In the silent expanse where time loses meaning, only echoes remain. Whispers of what was, what might have been, and what is yet to come. Here, at the edge of understanding, we find that time was never our enemy, but the canvas upon which we painted our existence.</p>
+            <div class="quote">
+                "For time is the longest distance between two places. Not until we are lost do we begin to understand ourselves."
+                <div class="author">- Tennessee Williams</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator">
+        <div class="scroll-text">SCROLL</div>
+        <div class="scroll-arrow"></div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="ambientSound" loop>
+        <source src="https://assets.mixkit.co/active_storage/sfx/257/257-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // DOM Elements
+        const soundToggle = document.getElementById('soundToggle');
+        const ambientSound = document.getElementById('ambientSound');
+        const scrollIndicator = document.querySelector('.scroll-indicator');
+        const body = document.body;
+        
+        // Typewriter elements
+        const typewriterElements = [
+            document.getElementById('typewriter1'),
+            document.getElementById('typewriter2'),
+            document.getElementById('typewriter3'),
+            document.getElementById('typewriter4'),
+            document.getElementById('typewriter5')
+        ];
+
+        // Color transitions based on scroll
+        const colorStops = [
+            { stop: 0, color: 'linear-gradient(to bottom, #1a1a2e, #16213e, #0f3460)' },      // Deep blue (dawn)
+            { stop: 0.25, color: 'linear-gradient(to bottom, #2c3e50, #3498db, #2980b9)' },   // Blue (morning)
+            { stop: 0.5, color: 'linear-gradient(to bottom, #f39c12, #e74c3c, #c0392b)' },    // Orange/Red (noon)
+            { stop: 0.75, color: 'linear-gradient(to bottom, #8e44ad, #9b59b6, #8e44ad)' },   // Purple (evening)
+            { stop: 1, color: 'linear-gradient(to bottom, #2c3e50, #34495e, #2c3e50)' }       // Dark blue (night)
+        ];
+
+        // Initialize stars
+        function initStars() {
+            for (let i = 1; i <= 5; i++) {
+                const starsContainer = document.getElementById(`stars${i}`);
+                const starCount = 100 + Math.random() * 50;
+                
+                for (let j = 0; j < starCount; j++) {
+                    const star = document.createElement('div');
+                    star.classList.add('star');
+                    
+                    // Random position and size
+                    const size = Math.random() * 3;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    
+                    // Random animation delay
+                    star.style.animationDelay = `${Math.random() * 5}s`;
+                    
+                    starsContainer.appendChild(star);
+                }
+            }
+        }
+
+        // Initialize particles
+        function initParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random size
+                const size = 2 + Math.random() * 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random position
+                particle.style.left = `${Math.random() * 100}%`;
+                
+                // Random animation duration and delay
+                const duration = 10 + Math.random() * 20;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Typewriter effect
+        function typeWriter(element, text, speed = 50) {
+            let i = 0;
+            element.innerHTML = '';
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            
+            type();
+        }
+
+        // Initialize typewriter effects when elements come into view
+        function initTypewriters() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const element = entry.target;
+                        const text = element.dataset.originalText || element.textContent;
+                        element.dataset.originalText = text;
+                        
+                        // Only animate if not already animated
+                        if (!element.classList.contains('animated')) {
+                            element.classList.add('animated');
+                            typeWriter(element, text, 30);
+                        }
+                    }
+                });
+            }, { threshold: 0.5 });
+            
+            typewriterElements.forEach(el => observer.observe(el));
+        }
+
+        // Handle scroll for color transitions and parallax
+        function handleScroll() {
+            const scrollTop = window.pageYOffset;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const scrollPercent = scrollTop / (documentHeight - windowHeight);
+            
+            // Update background color based on scroll position
+            for (let i = 0; i < colorStops.length - 1; i++) {
+                const currentStop = colorStops[i];
+                const nextStop = colorStops[i + 1];
+                
+                if (scrollPercent >= currentStop.stop && scrollPercent <= nextStop.stop) {
+                    const ratio = (scrollPercent - currentStop.stop) / (nextStop.stop - currentStop.stop);
+                    body.style.background = currentStop.color;
+                    break;
+                }
+            }
+            
+            // Parallax effect for background elements
+            const stars = document.querySelectorAll('.stars');
+            stars.forEach(starsContainer => {
+                const speed = 0.5;
+                const yPos = -(scrollTop * speed);
+                starsContainer.style.transform = `translateY(${yPos}px)`;
+            });
+            
+            // Hide scroll indicator when scrolled
+            if (scrollTop > 100) {
+                scrollIndicator.style.opacity = '0';
+            } else {
+                scrollIndicator.style.opacity = '0.7';
+            }
+        }
+
+        // Toggle ambient sound
+        function toggleSound() {
+            if (ambientSound.paused) {
+                ambientSound.play();
+                soundToggle.innerHTML = '<i class="fas fa-volume-up"></i>';
+            } else {
+                ambientSound.pause();
+                soundToggle.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            }
+        }
+
+        // Initialize everything when page loads
+        window.addEventListener('load', () => {
+            initStars();
+            initParticles();
+            initTypewriters();
+            
+            // Set up event listeners
+            window.addEventListener('scroll', handleScroll);
+            soundToggle.addEventListener('click', toggleSound);
+            
+            // Trigger initial scroll to set colors
+            handleScroll();
+        });
+    </script>
+</body>
+</html>

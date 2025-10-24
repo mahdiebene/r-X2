@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Whispers of Time</title>
+  <style>
+    :root{
+      --vh:100vh;
+      --bg-hue:220; /* will shift */
+      --text-hue:220;
+      --accent: 210;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,hsl(var(--bg-hue) 60% 96%), hsl(calc(var(--bg-hue) + 40) 40% 12%)); color: hsl(calc(var(--text-hue)+20) 10% 10%); -webkit-font-smoothing:antialiased;}
+
+    /* container */
+    .wrap{min-height:100vh;overflow-x:hidden}
+    header{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;backdrop-filter:blur(6px);}
+    .brand{font-weight:700;letter-spacing:1px}
+    .controls{display:flex;gap:12px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:8px 10px;border-radius:10px;color:inherit;font-size:14px}
+
+    /* hero */
+    .chapter{min-height:var(--vh);display:grid;place-items:center;padding:80px 6vw;position:relative;overflow:hidden}
+    .panel{max-width:880px;text-align:center}
+    h1{margin:0 0 12px;font-size:clamp(28px,6vw,48px);line-height:1.02}
+    p.lead{margin:0 auto 18px;opacity:0.95;font-size:clamp(15px,3vw,18px);max-width:58ch}
+    .quote{font-style:italic;opacity:.9;margin-top:18px}
+
+    /* parallax layers */
+    .layer{position:absolute;inset:0;pointer-events:none}
+    .stars{background: radial-gradient(rgba(255,255,255,0.9) 0.8px, transparent 1px);background-size:20px 20px;opacity:0.6;mix-blend-mode:screen;transform:translateZ(0);}
+    .stars--faint{opacity:.22;background-size:48px 48px}
+
+    /* gears */
+    .gears{width:420px;height:420px;position:absolute;right:-10%;bottom:-10%;opacity:.12;filter:blur(.2px);transform:scale(1.2)}
+    .gear svg{width:100%;height:100%}
+    .gear .rot{transform-origin:center;animation:rotate 30s linear infinite}
+    @keyframes rotate{to{transform:rotate(360deg)}}
+
+    /* typewriter */
+    .typewriter{display:inline-block;white-space:nowrap;overflow:hidden;border-right:2px solid rgba(255,255,255,0.6);animation:blink 1s steps(1,end) infinite}
+    @keyframes blink{50%{border-color:transparent}}
+
+    /* chapters styling */
+    .chapter--alt{color: #f7f5ff}
+    .chapter--dawn{padding-top:110px}
+
+    /* footer */
+    footer{padding:36px 6vw;text-align:center;font-size:13px;opacity:.8}
+
+    /* responsiveness */
+    @media (max-width:600px){header{padding:10px} .gears{display:none} h1{font-size:28px} .chapter{padding:90px 5vw}}
+
+    /* ambient sound toggle */
+    .toggle{display:inline-flex;align-items:center;gap:8px}
+    .sound-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.14)}
+    .sound-dot.on{background:linear-gradient(90deg,hsl(50 80% 60%), hsl(320 80% 60%))}
+
+    /* subtle color overlay to help shift hues */
+    .hue-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:soft-light;opacity:.45}
+
+    /* small nav progress */
+    .progress{height:4px;background:linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));position:fixed;left:0;right:0;top:58px;z-index:59}
+    .progress > i{display:block;height:100%;width:0%;background:linear-gradient(90deg, hsl(calc(var(--accent)+10) 80% 60%), hsl(calc(var(--accent)+60) 80% 60%));}
+
+    /* chapter entry animations */
+    .fade-in{opacity:0;transform:translateY(18px);transition:opacity .9s ease, transform .9s ease}
+    .fade-in.visible{opacity:1;transform:translateY(0)}
+
+    /* small credits */
+    .credit{opacity:.7;font-size:12px}
+
+    /* canvas particles covers */
+    #particle-canvas{position:absolute;inset:0;z-index:2;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">Whispers of Time</div>
+      <div class="controls">
+        <div class="toggle" id="soundToggle" role="button" aria-pressed="false" tabindex="0">
+          <div class="sound-dot" id="soundDot"></div>
+          <button class="btn" id="soundBtn">Ambient Sound</button>
+        </div>
+        <button class="btn" id="muteBtn">🔇 Mute</button>
+      </div>
+    </header>
+
+    <div class="progress"><i id="progBar"></i></div>
+
+    <!-- Parallax layers -->
+    <div class="layer stars stars--faint" style="transform:translateY(0);z-index:5"></div>
+    <canvas id="particle-canvas"></canvas>
+    <div class="layer stars" style="z-index:3"></div>
+
+    <!-- chapters -->
+    <section class="chapter chapter--dawn" data-index="0">
+      <div class="panel fade-in">
+        <h1><span class="typewriter" data-text="At dawn, memory stirs — soft as a rumor."></span></h1>
+        <p class="lead">The first chapter unfolds like a paper map; edges gilded by sunlight you half remember. Names appear and dissolve into the morning.</p>
+        <p class="quote">“Time is a slow artist; it sketches our edges until they belong to story.”</p>
+      </div>
+      <div class="gears" aria-hidden="true">
+        <div class="gear">
+          <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet">
+            <g class="rot"><circle cx="100" cy="100" r="40" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="6"/></g>
+            <g class="rot" style="animation-duration:36s"><path d="M100 20 L108 40 L132 48 L120 70 L140 88 L120 100 L128 120 L100 132 L72 120 L80 100 L60 88 L80 70 L68 48 L92 40 Z" fill="none" stroke="rgba(0,0,0,0.17)" stroke-width="3"/></g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" data-index="1">
+      <div class="panel fade-in">
+        <h1><span class="typewriter" data-text="Noon writes in a steady hand — practical, bright, unforgiving."></span></h1>
+        <p class="lead">A middle chapter: gears align and papers rustle. The city's shadow collects small regrets and catalogues them. Time sharpens itself here.</p>
+        <p class="quote">“We carry our clocks like talismans and forget they tick.”</p>
+      </div>
+    </section>
+
+    <section class="chapter chapter--alt" data-index="2">
+      <div class="panel fade-in">
+        <h1><span class="typewriter" data-text="Twilight folds memory into pockets of purple and ash."></span></h1>
+        <p class="lead">As colors cool, something quiet moves behind the ribs of the day. Dreams stretch their limbs and attempt gentle rebellions.</p>
+        <p class="quote">“There is no night without witness; stars keep the ledger of our small disappearances.”</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-index="3">
+      <div class="panel fade-in">
+        <h1><span class="typewriter" data-text="Midnight — the archive of forgotten promises."</span></h1>
+        <p class="lead">Here the narrative thins. Paper becomes dust, dust becomes constellation. The clock rests its head on the table.</p>
+        <p class="quote">“Sleep rewrites the margins.”</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="credit">Created as a digital poem. Scroll to read — sound optional. • © Whispers of Time</div>
+    </footer>
+  </div>
+
+  <div class="hue-overlay" id="hueOverlay" aria-hidden="true"></div>
+
+  <audio id="ambientAudio" loop preload="auto">
+    <source src="data:audio/mpeg;base64,//uQxAAAAAAAAAAAAAAAAAAAAAA..." type="audio/mpeg">
+    <!-- NOTE: The data URI above is placeholder. Replace with an embedded base64 audio or external file in production. -->
+  </audio>
+
+  <script>
+    // viewport fix for mobile vh
+    function setVh(){document.documentElement.style.setProperty('--vh', window.innerHeight + 'px')}
+    setVh();window.addEventListener('resize', setVh);
+
+    // Basic scroll-driven hue and parallax
+    const prog = document.getElementById('progBar');
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+    const overlay = document.getElementById('hueOverlay');
+
+    function onScroll(){
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const sc = window.scrollY || window.pageYOffset;
+      const pct = docH > 0 ? sc / docH : 0;
+      prog.style.width = (pct * 100) + '%';
+
+      // shift hue from dawn (~35) to twilight (~270)
+      const hue = Math.round(35 + pct * (270-35));
+      document.documentElement.style.setProperty('--bg-hue', hue);
+      document.documentElement.style.setProperty('--text-hue', Math.max(180, hue - 20));
+      document.documentElement.style.setProperty('--accent', Math.round(hue/1.8));
+
+      // parallax subtle transforms
+      document.querySelectorAll('.stars').forEach((el,i)=>{
+        const factor = 15 + i*8;
+        el.style.transform = `translateY(${sc/factor}px)`;
+      });
+
+      // reveal chapters with intersection-like logic
+      chapters.forEach(ch => {
+        const rect = ch.getBoundingClientRect();
+        const panel = ch.querySelector('.fade-in');
+        if(rect.top < window.innerHeight * 0.8 && rect.bottom > window.innerHeight * 0.2){
+          panel.classList.add('visible');
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+
+    // Typewriter effect: animates by reading data-text and incrementing
+    function runTypewriters(){
+      document.querySelectorAll('.typewriter').forEach(el=>{
+        if(el.dataset.done) return;
+        const text = el.dataset.text || el.textContent.trim();
+        el.textContent = '';
+        let i=0;
+        const speed = 28 + Math.random()*40;
+        function step(){
+          if(i <= text.length){
+            el.textContent = text.slice(0,i);
+            i++;
+            setTimeout(step, speed);
+          } else {
+            el.dataset.done = '1';
+            el.style.borderRight = '0';
+          }
+        }
+        // small delay based on element position for cascading feel
+        setTimeout(step, 300 + (Math.random()*700));
+      });
+    }
+    runTypewriters();
+
+    // Particle background (canvas)
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let W,H,particles=[];
+    function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
+    resize();window.addEventListener('resize', resize);
+
+    function makeParticles(){particles = []; const count = Math.round(Math.min(140, W/6));
+      for(let i=0;i<count;i++){particles.push({x:Math.random()*W,y:Math.random()*H, vx:(Math.random()-0.5)*.4, vy:(Math.random()-0.2)*.6, r:Math.random()*1.8+0.3, a:Math.random()*0.9})}
+    }
+    makeParticles();
+
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      particles.forEach(p=>{
+        p.x += p.vx; p.y += p.vy;
+        if(p.x > W+10) p.x = -10; if(p.x < -10) p.x = W+10; if(p.y > H+10) p.y = -10; if(p.y < -10) p.y = H+10;
+        ctx.beginPath(); ctx.globalAlpha = p.a*.9; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    // Ambient audio control (toggleable). NOTE: embedded audio data URI is placeholder.
+    const audio = document.getElementById('ambientAudio');
+    const soundBtn = document.getElementById('soundBtn');
+    const soundDot = document.getElementById('soundDot');
+    const soundToggle = document.getElementById('soundToggle');
+    const muteBtn = document.getElementById('muteBtn');
+    let audioOn = false;
+
+    function setAudioState(on){audioOn = on; try{ if(on){audio.play().catch(()=>{}); soundDot.classList.add('on'); soundToggle.setAttribute('aria-pressed','true'); muteBtn.textContent = '🔊 Unmute'} else {audio.pause(); soundDot.classList.remove('on'); soundToggle.setAttribute('aria-pressed','false'); muteBtn.textContent = '🔇 Mute'}}catch(e){}
+    }
+
+    soundToggle.addEventListener('click', e => setAudioState(!audioOn));
+    soundBtn.addEventListener('click', e => setAudioState(!audioOn));
+    muteBtn.addEventListener('click', e => setAudioState(false));
+
+    // Keyboard accessibility
+    soundToggle.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAudioState(!audioOn); } });
+
+    // Small progressive reveal of typewriters when visible
+    let lastRun = 0;
+    window.addEventListener('scroll', ()=>{
+      const now = Date.now();
+      if(now - lastRun > 700){ runTypewriters(); lastRun = now; }
+    }, {passive:true});
+
+    // Smooth scroll for mobile (improves parallax feel)
+    document.documentElement.style.scrollBehavior = 'smooth';
+
+    // Replace audio dataURI placeholder automatically with low-volume generated tone if not provided
+    (function ensureAudio(){
+      try{
+        // quick check: if audio has a valid src and not the placeholder comment
+        if(!audio.querySelector('source') || audio.querySelector('source').getAttribute('src').includes('...')){
+          // create very small oscillator via WebAudio for ambient hum when user toggles on
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if(!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const gain = ctx.createGain(); gain.gain.value = 0.02; gain.connect(ctx.destination);
+          const osc1 = ctx.createOscillator(); osc1.type = 'sine'; osc1.frequency.value = 110; osc1.connect(gain); osc1.start();
+          const osc2 = ctx.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = 220; const g2 = ctx.createGain(); g2.gain.value = 0.006; osc2.connect(g2); g2.connect(ctx.destination); osc2.start();
+          // tie play/pause to our setAudioState
+          const originalSet = setAudioState;
+          window.setAudioState = function(on){ if(on){ if(ctx.state === 'suspended') ctx.resume(); } else { /* no stop to keep tone subtle */ } originalSet(on); }
+        }
+      }catch(e){/* ignore */}
+    })();
+
+    // small helper: reveal when loaded
+    window.addEventListener('load', ()=>{document.body.classList.add('loaded'); onScroll();});
+  </script>
+</body>
+</html>

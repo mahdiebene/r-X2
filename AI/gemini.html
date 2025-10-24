@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of Time</title>
+    <!-- We'll use Tone.js for generative audio -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <style>
+        :root {
+            /* These variables will be updated by JavaScript on scroll */
+            --bg-color-start: #f8e0c2; /* Initial dawn color */
+            --bg-color-end: #f5c4b1;   /* Initial dawn color */
+            --text-color: #3a3a3a;     /* Initial text color */
+            --highlight-color: #e67e22;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', 'Times New Roman', Times, serif;
+            background: linear-gradient(180deg, var(--bg-color-start), var(--bg-color-end));
+            color: var(--text-color);
+            /* The transition effect for the color change */
+            transition: background 1.5s ease, color 1.5s ease;
+            /* We need to set a min-height to ensure the gradient fills the page even on scroll */
+            min-height: 100vh;
+        }
+
+        /* --- Sound Toggle --- */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .sound-toggle svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--text-color);
+            transition: stroke 1.5s ease;
+        }
+
+        #icon-sound-off {
+            display: none;
+        }
+
+        /* --- Background Animation Container --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            /* This fade is the key to the chapter transitions */
+            transition: opacity 2s ease-in-out;
+        }
+
+        /* --- Chapter 1: Gears --- */
+        .gears-layer .gear {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 0, 0, 0.1);
+            animation: spin 20s linear infinite;
+        }
+
+        .gears-layer .gear.g1 {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: -50px;
+            animation-duration: 22s;
+        }
+
+        .gears-layer .gear.g2 {
+            width: 100px;
+            height: 100px;
+            bottom: 20%;
+            right: -30px;
+            animation-duration: 18s;
+            animation-direction: reverse;
+        }
+
+        .gears-layer .gear.g3 {
+            width: 50px;
+            height: 50px;
+            top: 30%;
+            right: 30%;
+            animation-duration: 15s;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- Chapter 2: Particles --- */
+        .particles-layer .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            width: 4px;
+            height: 4px;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh);
+                opacity: 0;
+            }
+        }
+
+        /* --- Chapter 3: Stars --- */
+        .stars-layer .star {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            width: 2px;
+            height: 2px;
+            animation: twinkle 5s linear infinite;
+        }
+
+        .stars-layer .star.s2 {
+            width: 1px;
+            height: 1px;
+            animation-duration: 3s;
+        }
+        
+        .stars-layer .star.s3 {
+            width: 3px;
+            height: 3px;
+            animation-duration: 7s;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* --- Content Sections (Chapters) --- */
+        section {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            box-sizing: border-box; /* Ensures padding doesn't break 100vh */
+        }
+
+        .content-box {
+            max-width: 600px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            padding: 2rem 3rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            /* This gives the content its own parallax feel */
+            transform: translateZ(0);
+        }
+
+        /* --- Typewriter Effect --- */
+        .typewriter {
+            display: inline-block;
+            overflow: hidden; /* Ensures the text is not visible until the animation */
+            border-right: .15em solid var(--highlight-color); /* The typewriter cursor */
+            white-space: nowrap; /* Keeps the content on a single line */
+            margin: 0 auto; /* Gives that scrolling effect as the text appears */
+            letter-spacing: .1em;
+            width: 0;
+            /* Animation is applied via JS (IntersectionObserver) */
+        }
+
+        /* This class is added by JS when the element is in view */
+        .typewriter.typing-active {
+            width: 100%;
+            animation: 
+                typing 3.5s steps(40, end) forwards,
+                blink-caret .75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: var(--highlight-color); }
+        }
+
+        /* --- Text Styling --- */
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            line-height: 1.7;
+            opacity: 0.8;
+        }
+
+        .quote {
+            font-style: italic;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            margin-top: 2rem;
+            opacity: 0.7;
+            transition: color 1.5s ease;
+            color: var(--highlight-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- --- Sound Toggle Button --- -->
+    <div class="sound-toggle" id="soundToggle" aria-label="Toggle ambient sound">
+        <!-- Sound On Icon -->
+        <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+        </svg>
+        <!-- Sound Off Icon -->
+        <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+        </svg>
+    </div>
+
+    <!-- --- Fixed Background Layers --- -->
+    <div class="background-container">
+        <div class="bg-layer" id="gears-layer">
+            <div class="gear g1"></div>
+            <div class="gear g2"></div>
+            <div class="gear g3"></div>
+        </div>
+        <div class="bg-layer" id="particles-layer">
+            <!-- Particles will be generated by JS -->
+        </div>
+        <div class="bg-layer" id="stars-layer">
+            <!-- Stars will be generated by JS -->
+        </div>
+        <div class="bg-layer" id="void-layer">
+            <!-- A final, empty layer -->
+        </div>
+    </div>
+
+    <!-- --- Scrollable Content --- -->
+    
+    <!-- Chapter 1: Dawn -->
+    <section id="chapter1">
+        <div class="content-box">
+            <h1>The First Turn</h1>
+            <p class="typewriter">The first gear turns. A memory clicks into place.</p>
+            <p class="quote">"Time is a created thing. To say 'I don't have time,' is like saying, 'I don't want to.'" - Lao Tzu</p>
+        </div>
+    </section>
+
+    <!-- Chapter 2: Noon -->
+    <section id="chapter2">
+        <div class="content-box">
+            <h1>The Sunbeam</h1>
+            <p class="typewriter">We are but dust, floating in a sunbeam of now.</p>
+            <p class="quote">"The only time is now. The only place is here." - Osho</p>
+        </div>
+    </section>
+
+    <!-- Chapter 3: Twilight -->
+    <section id="chapter3">
+        <div class="content-box">
+            <h1>The Whisper</h1>
+            <p class="typewriter">The future echoes from the past. Listen.</p>
+            <p class="quote">"Memory is a poet, not a historian." - Marie Howe</p>
+        </div>
+    </section>
+
+    <!-- Chapter 4: Night -->
+    <section id="chapter4">
+        <div class="content-box">
+            <h1>The Dream</h1>
+            <p class="typewriter">And in the end, all time is but a dream.</p>
+            <p class="quote">"We are such stuff as dreams are made on, and our little life is rounded with a sleep." - W. Shakespeare</p>
+        </div>
+    </section>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DOM Element References ---
+            const soundToggle = document.getElementById('soundToggle');
+            const iconOn = document.getElementById('icon-sound-on');
+            const iconOff = document.getElementById('icon-sound-off');
+            
+            const body = document.body;
+            const layers = {
+                gears: document.getElementById('gears-layer'),
+                particles: document.getElementById('particles-layer'),
+                stars: document.getElementById('stars-layer'),
+                void: document.getElementById('void-layer')
+            };
+            
+            const allLayers = Object.values(layers);
+
+            // --- Generative Audio Setup (Tone.js) ---
+            let isPlaying = false;
+            // Create a "whispering wind" sound
+            const filter = new Tone.Filter(300, "lowpass").toDestination();
+            const noise = new Tone.Noise("pink").connect(filter);
+            // LFO modulates the filter frequency to make the wind "blow"
+            const lfo = new Tone.LFO({
+                type: "sine",
+                frequency: "0.1Hz",
+                min: 200,
+                max: 600
+            }).connect(filter.frequency).start();
+
+            soundToggle.addEventListener('click', async () => {
+                if (Tone.context.state !== 'running') {
+                    // This must be called by a user action
+                    await Tone.start();
+                }
+
+                if (isPlaying) {
+                    noise.stop();
+                    iconOn.style.display = 'block';
+                    iconOff.style.display = 'none';
+                } else {
+                    noise.start();
+                    iconOn.style.display = 'none';
+                    iconOff.style.display = 'block';
+                }
+                isPlaying = !isPlaying;
+            });
+
+            // --- Dynamic Particle/Star Generation ---
+            function createRandomElements(container, num, className) {
+                for (let i = 0; i < num; i++) {
+                    const el = document.createElement('div');
+                    el.className = className;
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.top = `${Math.random() * 100}vh`;
+                    
+                    if(className === 'particle') {
+                        el.style.animationDelay = `${Math.random() * 20}s`;
+                    } else if (className.startsWith('star')) {
+                        el.style.animationDelay = `${Math.random() * 5}s`;
+                    }
+                    container.appendChild(el);
+                }
+            }
+            createRandomElements(layers.particles, 50, 'particle');
+            createRandomElements(layers.stars, 70, 'star s1');
+            createRandomElements(layers.stars, 30, 'star s2');
+            createRandomElements(layers.stars, 10, 'star s3');
+
+
+            // --- Typewriter Effect (Intersection Observer) ---
+            // This is more performant than a scroll listener for this effect.
+            // It adds the 'typing-active' class when the element scrolls into view.
+            const typewriterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('typing-active');
+                    } else {
+                        // Optional: reset animation when it scrolls out of view
+                        // entry.target.classList.remove('typing-active');
+                    }
+                });
+            }, {
+                threshold: 0.5 // Trigger when 50% of the element is visible
+            });
+
+            document.querySelectorAll('.typewriter').forEach(el => {
+                typewriterObserver.observe(el);
+            });
+
+            // --- Color Palette & Layer Definitions ---
+            const chapters = [
+                { // Chapter 1: Dawn
+                    colors: { bgStart: '#f8e0c2', bgEnd: '#f5c4b1', text: '#3a3a3a', highlight: '#d35400' },
+                    layer: layers.gears
+                },
+                { // Chapter 2: Noon
+                    colors: { bgStart: '#a9d6e5', bgEnd: '#468faf', text: '#013a63', highlight: '#fca311' },
+                    layer: layers.particles
+                },
+                { // Chapter 3: Twilight
+                    colors: { bgStart: '#4a4e69', bgEnd: '#22223b', text: '#f2e9e4', highlight: '#c9ada7' },
+                    layer: layers.stars
+                },
+                { // Chapter 4: Night
+                    colors: { bgStart: '#000000', bgEnd: '#1a1a1a', text: '#e0e0e0', highlight: '#9a8c98' },
+                    layer: layers.void
+                }
+            ];
+
+            // --- Main Scroll Handler ---
+            window.addEventListener('scroll', handleScroll, { passive: true });
+
+            let activeLayer = layers.gears;
+            activeLayer.style.opacity = 1;
+
+            function handleScroll() {
+                const scrollY = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight;
+                const winHeight = window.innerHeight;
+                const scrollableHeight = docHeight - winHeight;
+                
+                // FIX 1: Guard against division by zero if scrollableHeight is 0
+                const scrollPercent = scrollableHeight > 0 ? Math.min(1, scrollY / scrollableHeight) : 0;
+
+                // --- 1. Background Layer Fading ---
+                const chapterPercent = 1 / (chapters.length - 1);
+                
+                // FIX 2: Correct chapter index and segment percent calculation
+                let chapterIndex = Math.floor(scrollPercent / chapterPercent);
+                let segmentPercent = (scrollPercent % chapterPercent) / chapterPercent;
+
+                if (scrollPercent >= 1.0) {
+                    chapterIndex = chapters.length - 2; // e.g., 2
+                    segmentPercent = 1.0;
+                } else {
+                    chapterIndex = Math.min(chapterIndex, chapters.length - 2); // cap at 2
+                }
+                
+                const targetLayer = chapters[chapterIndex].layer;
+                if (targetLayer !== activeLayer) {
+                    allLayers.forEach(layer => layer.style.opacity = 0);
+                    targetLayer.style.opacity = 1;
+                    activeLayer = targetLayer;
+                }
+
+                // --- 2. Color Interpolation ---
+                // segmentPercent is already calculated above
+
+                const c1 = chapters[chapterIndex].colors;
+                const c2 = chapters[Math.min(chapterIndex + 1, chapters.length - 1)].colors;
+
+                const newBgStart = lerpColor(c1.bgStart, c2.bgStart, segmentPercent);
+                const newBgEnd = lerpColor(c1.bgEnd, c2.bgEnd, segmentPercent);
+                const newText = lerpColor(c1.text, c2.text, segmentPercent);
+                const newHighlight = lerpColor(c1.highlight, c2.highlight, segmentPercent);
+
+                // Apply new colors via CSS variables
+                body.style.setProperty('--bg-color-start', newBgStart);
+                body.style.setProperty('--bg-color-end', newBgEnd);
+                body.style.setProperty('--text-color', newText);
+                body.style.setProperty('--highlight-color', newHighlight);
+            }
+
+            // --- Color Interpolation (Lerp) Helper ---
+            function lerp(a, b, t) {
+                return a + (b - a) * t;
+            }
+
+            function hexToRgb(hex) {
+                let r = 0, g = 0, b = 0;
+                if (hex.length == 4) { // #RGB
+                    r = parseInt(hex[1] + hex[1], 16);
+                    g = parseInt(hex[2] + hex[2], 16);
+                    b = parseInt(hex[3] + hex[3], 16);
+                } else if (hex.length == 7) { // #RRGGBB
+                    r = parseInt(hex.substring(1, 3), 16);
+                    g = parseInt(hex.substring(3, 5), 16);
+                    b = parseInt(hex.substring(5, 7), 16);
+                }
+                return { r, g, b };
+            }
+
+            function rgbToHex(r, g, b) {
+                r = Math.round(r).toString(16).padStart(2, '0');
+                g = Math.round(g).toString(16).padStart(2, '0');
+                b = Math.round(b).toString(16).padStart(2, '0');
+                return `#${r}${g}${b}`;
+            }
+
+            function lerpColor(hex1, hex2, t) {
+                const c1 = hexToRgb(hex1);
+                const c2 = hexToRgb(hex2);
+                
+                const r = lerp(c1.r, c2.r, t);
+                const g = lerp(c1.g, c2.g, t);
+                const b = lerp(c1.b, c2.b, t);
+                
+                return rgbToHex(r, g, b);
+            }
+
+            // Set initial state
+            handleScroll(); 
+        });
+    </script>
+</body>
+</html>
+

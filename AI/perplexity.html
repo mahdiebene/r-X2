@@ -1,0 +1,917 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of Time</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;500&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Lato', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background: linear-gradient(180deg, #FFD4B8 0%, #FFC1CC 25%, #9B7EBD 50%, #4B0082 75%, #1C1C4D 100%);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #FFB199, #FFC1CC, #9B7EBD, #4B0082, #1C1C4D);
+            transition: width 0.1s ease;
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFD4B8, #FFC1CC);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        .loading-text {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 3rem;
+            color: #2C1810;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInOut 2s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* Chapter Styles */
+        .chapter {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 20px;
+            overflow: hidden;
+        }
+
+        .chapter-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .chapter-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 100%);
+            z-index: -1;
+        }
+
+        .chapter-content {
+            max-width: 800px;
+            text-align: center;
+            z-index: 1;
+            padding: 40px;
+            backdrop-filter: blur(1px);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chapter-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(30px) scale(0.9);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        .chapter-title.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .chapter-quote {
+            font-family: 'Cinzel', Georgia, serif;
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            margin-bottom: 20px;
+            font-style: italic;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+            line-height: 1.4;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .chapter-quote.visible {
+            opacity: 0.9;
+            transform: translateY(0);
+        }
+
+        .quote-author {
+            font-family: 'Lato', sans-serif;
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+            margin-bottom: 40px;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .chapter-text {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .chapter-text.visible {
+            opacity: 0.95;
+            transform: translateY(0);
+        }
+
+        .chapter-text p {
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.6s ease;
+        }
+
+        .chapter-text p.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Individual Chapter Colors */
+        .chapter-1 {
+            background: linear-gradient(135deg, #FFD4B8, #FFB199);
+            color: #2C1810;
+        }
+
+        .chapter-2 {
+            background: linear-gradient(135deg, #FFC1CC, #FFB347);
+            color: #2C1810;
+        }
+
+        .chapter-3 {
+            background: linear-gradient(135deg, #9B7EBD, #E6E6FA);
+            color: #F5F5F5;
+        }
+
+        .chapter-4 {
+            background: linear-gradient(135deg, #4B0082, #6A0DAD);
+            color: #E6D5F5;
+        }
+
+        .chapter-5 {
+            background: linear-gradient(135deg, #1C1C4D, #2E1B4D);
+            color: #C9D1F5;
+        }
+
+        /* Typewriter Effect */
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: currentColor; }
+        }
+
+        /* Canvas */
+        .chapter-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Decorative Elements */
+        .divider {
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, currentColor, transparent);
+            margin: 40px auto;
+            opacity: 0.5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .chapter {
+                padding: 60px 15px;
+            }
+
+            .chapter-content {
+                padding: 30px 20px;
+            }
+
+            .sound-toggle {
+                width: 45px;
+                height: 45px;
+                top: 15px;
+                right: 15px;
+                font-size: 18px;
+            }
+
+            .loading-text {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chapter {
+                padding: 40px 10px;
+            }
+
+            .chapter-content {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Hover Effects */
+        .chapter-quote:hover {
+            text-shadow: 2px 2px 8px rgba(255, 255, 255, 0.3);
+            transition: text-shadow 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">Whispers of Time</div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <button class="sound-toggle" id="soundToggle" aria-label="Toggle ambient sound">
+        <span id="soundIcon">♪</span>
+    </button>
+
+    <audio id="ambientAudio" loop preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+D2u2kcBjiR2/LSfC0FJHrI7+GQRQ0VYrPl7alYGAlBmuP4vGwdBzuX2/TV" type="audio/wav">
+    </audio>
+
+    <main>
+        <section class="chapter chapter-1" id="chapter1">
+            <canvas class="chapter-canvas" id="canvas1"></canvas>
+            <div class="chapter-overlay"></div>
+            <div class="chapter-content">
+                <h1 class="chapter-title">The First Tick</h1>
+                <div class="divider"></div>
+                <blockquote class="chapter-quote">
+                    "Time flies over us, but leaves its shadow behind"
+                    <cite class="quote-author">— Nathaniel Hawthorne</cite>
+                </blockquote>
+                <div class="chapter-text">
+                    <p>In the realm where seconds dance,<br>
+                    Time's swift river takes its chance,<br>
+                    Each moment whispers, soft and bright,<br>
+                    Like grains of sand in fading light.</p>
+                    
+                    <p>The water you touch in a river is the last of that which has passed, and the first of that which is coming. Thus it is with time present.</p>
+                    
+                    <p>We awaken to the eternal rhythm, the clockwork heart of existence itself, where every tick carries the weight of infinity and the lightness of a breath.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="chapter chapter-2" id="chapter2">
+            <canvas class="chapter-canvas" id="canvas2"></canvas>
+            <div class="chapter-overlay"></div>
+            <div class="chapter-content">
+                <h1 class="chapter-title">Memory's Garden</h1>
+                <div class="divider"></div>
+                <blockquote class="chapter-quote">
+                    "Memory is a way of holding onto the things you love, the things you are, the things you wish to never lose"
+                    <cite class="quote-author">— The Wonder Years</cite>
+                </blockquote>
+                <div class="chapter-text">
+                    <p>What strengthens the soul and makes it young?<br>
+                    From good times – memory!</p>
+                    
+                    <p>Our memory is a more perfect world than the universe: it gives back life to those who no longer exist.</p>
+                    
+                    <p>These are the archives of the history of our own hearts, perfumed memories blown across the ocean of time, where we tend gardens of moments both bitter and sweet, knowing that some things we can never assign to oblivion—memories we can never rub away.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="chapter chapter-3" id="chapter3">
+            <canvas class="chapter-canvas" id="canvas3"></canvas>
+            <div class="chapter-overlay"></div>
+            <div class="chapter-content">
+                <h1 class="chapter-title">Dreams Between Seconds</h1>
+                <div class="divider"></div>
+                <blockquote class="chapter-quote">
+                    "All that we see or seem is but a dream within a dream"
+                    <cite class="quote-author">— Edgar Allan Poe</cite>
+                </blockquote>
+                <div class="chapter-text">
+                    <p>Everything you can imagine is real.</p>
+                    
+                    <p>You know you're in love when you can't fall asleep because reality is finally better than your dreams.</p>
+                    
+                    <p>In the space between heartbeats, entire worlds unfold—dreams are the seedlings of realities, the permanent temptation to blur the boundaries between what is and what might be.</p>
+                    
+                    <p>Sleep occupies a third of our life, yet in dreams, we are freed from conditions of time and space, living a life that awaits us in dimensions yet unknown.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="chapter chapter-4" id="chapter4">
+            <canvas class="chapter-canvas" id="canvas4"></canvas>
+            <div class="chapter-overlay"></div>
+            <div class="chapter-content">
+                <h1 class="chapter-title">The Eternal Now</h1>
+                <div class="divider"></div>
+                <blockquote class="chapter-quote">
+                    "The present moment is the only thing where there is no time"
+                </blockquote>
+                <div class="chapter-text">
+                    <p>Exquisite beauty is often hidden<br>
+                    in life's fragile, fleeting moments.</p>
+                    
+                    <p>On the wings of each passing second, we learn to let go of vast uncertainty and focus on what is before us—this breath, this heartbeat, this singular now.</p>
+                    
+                    <p>The fleeting moment when poetry forms, when we stare into burning flames, dyeing our faces golden—does it come down from heaven, or are we burning along with the flames?</p>
+                    
+                    <p>Only this is ours: this moment, this heartbeat, this decision.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="chapter chapter-5" id="chapter5">
+            <canvas class="chapter-canvas" id="canvas5"></canvas>
+            <div class="chapter-overlay"></div>
+            <div class="chapter-content">
+                <h1 class="chapter-title">Whispers of Tomorrow</h1>
+                <div class="divider"></div>
+                <blockquote class="chapter-quote">
+                    "Twenty years from now you will be more disappointed by the things you didn't do than by the ones you did do"
+                    <cite class="quote-author">— Mark Twain</cite>
+                </blockquote>
+                <div class="chapter-text">
+                    <p>So throw off the bowlines.<br>
+                    Sail away from the safe harbor.<br>
+                    Catch the trade winds in your sails.<br>
+                    Explore. Dream. Discover.</p>
+                    
+                    <p>Dreams are not illusions—they're rehearsals staged by the hidden parts of us, teaching us what daylight refuses to name.</p>
+                    
+                    <p>Time brings roses then takes them back again, but in the whispers of tomorrow, we find the courage to begin anew, to write our stories in the stars, to dance with uncertainty and call it beautiful.</p>
+                    
+                    <p>The journey continues, eternal and ever-changing, one breath at a time.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Global variables
+        let soundEnabled = false;
+        const ambientAudio = document.getElementById('ambientAudio');
+        const soundToggle = document.getElementById('soundToggle');
+        const progressFill = document.getElementById('progressFill');
+        const loadingScreen = document.getElementById('loadingScreen');
+        
+        // Canvas animations
+        const canvases = {
+            canvas1: null,
+            canvas2: null,
+            canvas3: null,
+            canvas4: null,
+            canvas5: null
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide loading screen after delay
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 1000);
+            }, 2000);
+
+            initializeAnimations();
+            initializeScrollEffects();
+            initializeSoundToggle();
+            initializeProgressBar();
+            initializeIntersectionObserver();
+        });
+
+        // Sound toggle functionality
+        function initializeSoundToggle() {
+            soundToggle.addEventListener('click', function() {
+                soundEnabled = !soundEnabled;
+                
+                if (soundEnabled) {
+                    ambientAudio.volume = 0.3;
+                    ambientAudio.play().catch(e => console.log('Audio play failed:', e));
+                    soundToggle.classList.add('active');
+                    document.getElementById('soundIcon').textContent = '♫';
+                } else {
+                    ambientAudio.pause();
+                    soundToggle.classList.remove('active');
+                    document.getElementById('soundIcon').textContent = '♪';
+                }
+            });
+        }
+
+        // Progress bar
+        function initializeProgressBar() {
+            window.addEventListener('scroll', function() {
+                const scrollTop = window.pageYOffset;
+                const docHeight = document.body.scrollHeight - window.innerHeight;
+                const scrollPercent = (scrollTop / docHeight) * 100;
+                progressFill.style.width = scrollPercent + '%';
+            });
+        }
+
+        // Intersection Observer for animations
+        function initializeIntersectionObserver() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const chapter = entry.target;
+                        animateChapterElements(chapter);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.chapter').forEach(chapter => {
+                observer.observe(chapter);
+            });
+        }
+
+        // Animate chapter elements
+        function animateChapterElements(chapter) {
+            const title = chapter.querySelector('.chapter-title');
+            const quote = chapter.querySelector('.chapter-quote');
+            const text = chapter.querySelector('.chapter-text');
+            const paragraphs = text.querySelectorAll('p');
+
+            // Animate title
+            setTimeout(() => {
+                title.classList.add('visible');
+            }, 100);
+
+            // Animate quote
+            setTimeout(() => {
+                quote.classList.add('visible');
+            }, 400);
+
+            // Animate text container
+            setTimeout(() => {
+                text.classList.add('visible');
+            }, 700);
+
+            // Animate paragraphs one by one
+            paragraphs.forEach((p, index) => {
+                setTimeout(() => {
+                    p.classList.add('visible');
+                }, 1000 + (index * 300));
+            });
+        }
+
+        // Parallax scroll effects
+        function initializeScrollEffects() {
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const parallaxElements = document.querySelectorAll('.chapter-content');
+                
+                parallaxElements.forEach((element, index) => {
+                    const speed = 0.5;
+                    const yPos = -(scrolled * speed);
+                    element.style.transform = `translateY(${yPos}px)`;
+                });
+            });
+        }
+
+        // Canvas animations
+        function initializeAnimations() {
+            initClockworkGears('canvas1');
+            initFlowingParticles('canvas2');
+            initConstellationStars('canvas3');
+            initSpiralGalaxy('canvas4');
+            initFadingStars('canvas5');
+        }
+
+        // Clockwork Gears Animation
+        function initClockworkGears(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const gears = [];
+            for (let i = 0; i < 5; i++) {
+                gears.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: 30 + Math.random() * 50,
+                    rotation: 0,
+                    speed: 0.01 + Math.random() * 0.02,
+                    teeth: 8 + Math.floor(Math.random() * 8)
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                gears.forEach(gear => {
+                    gear.rotation += gear.speed;
+                    
+                    ctx.save();
+                    ctx.translate(gear.x, gear.y);
+                    ctx.rotate(gear.rotation);
+                    
+                    // Draw gear
+                    ctx.strokeStyle = 'rgba(255, 185, 153, 0.3)';
+                    ctx.fillStyle = 'rgba(255, 185, 153, 0.1)';
+                    ctx.lineWidth = 2;
+                    
+                    ctx.beginPath();
+                    for (let i = 0; i < gear.teeth; i++) {
+                        const angle = (i / gear.teeth) * Math.PI * 2;
+                        const outerRadius = gear.radius + 10;
+                        const innerRadius = gear.radius - 5;
+                        
+                        if (i === 0) {
+                            ctx.moveTo(Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius);
+                        }
+                        ctx.lineTo(Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius);
+                        ctx.lineTo(Math.cos(angle + 0.1) * innerRadius, Math.sin(angle + 0.1) * innerRadius);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Center circle
+                    ctx.beginPath();
+                    ctx.arc(0, 0, gear.radius * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.restore();
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Flowing Particles Animation
+        function initFlowingParticles(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const particles = [];
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: 2 + Math.random() * 4,
+                    speedX: (Math.random() - 0.5) * 0.5,
+                    speedY: -0.5 - Math.random() * 0.5,
+                    opacity: Math.random() * 0.5 + 0.2
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(particle => {
+                    particle.x += particle.speedX;
+                    particle.y += particle.speedY;
+                    
+                    if (particle.y < 0) {
+                        particle.y = canvas.height;
+                        particle.x = Math.random() * canvas.width;
+                    }
+                    if (particle.x < 0 || particle.x > canvas.width) {
+                        particle.x = Math.random() * canvas.width;
+                    }
+                    
+                    ctx.save();
+                    ctx.globalAlpha = particle.opacity;
+                    ctx.fillStyle = '#FFC1CC';
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Tail effect
+                    const gradient = ctx.createLinearGradient(particle.x, particle.y, particle.x, particle.y + 20);
+                    gradient.addColorStop(0, 'rgba(255, 193, 204, 0.3)');
+                    gradient.addColorStop(1, 'rgba(255, 193, 204, 0)');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(particle.x - 1, particle.y, 2, 20);
+                    
+                    ctx.restore();
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Constellation Stars Animation
+        function initConstellationStars(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const stars = [];
+            for (let i = 0; i < 100; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    opacity: Math.random() * 0.8 + 0.2,
+                    twinkleSpeed: Math.random() * 0.02 + 0.01
+                });
+            }
+
+            let time = 0;
+
+            function animate() {
+                time += 0.01;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                stars.forEach((star, index) => {
+                    const twinkle = Math.sin(time + index) * 0.5 + 0.5;
+                    
+                    ctx.save();
+                    ctx.globalAlpha = star.opacity * twinkle;
+                    ctx.fillStyle = '#E6E6FA';
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw connections to nearby stars
+                    stars.forEach((otherStar, otherIndex) => {
+                        if (otherIndex !== index) {
+                            const distance = Math.sqrt(
+                                Math.pow(star.x - otherStar.x, 2) + 
+                                Math.pow(star.y - otherStar.y, 2)
+                            );
+                            
+                            if (distance < 150) {
+                                ctx.strokeStyle = `rgba(230, 230, 250, ${(1 - distance / 150) * 0.3 * twinkle})`;
+                                ctx.lineWidth = 0.5;
+                                ctx.beginPath();
+                                ctx.moveTo(star.x, star.y);
+                                ctx.lineTo(otherStar.x, otherStar.y);
+                                ctx.stroke();
+                            }
+                        }
+                    });
+                    
+                    ctx.restore();
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Spiral Galaxy Animation
+        function initSpiralGalaxy(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const particles = [];
+            
+            for (let i = 0; i < 200; i++) {
+                const distance = Math.random() * 300 + 50;
+                const angle = Math.random() * Math.PI * 2;
+                
+                particles.push({
+                    distance: distance,
+                    angle: angle,
+                    size: Math.random() * 2 + 0.5,
+                    speed: 0.005 + (1 / distance) * 2,
+                    opacity: Math.random() * 0.8 + 0.2
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(particle => {
+                    particle.angle += particle.speed;
+                    
+                    const x = centerX + Math.cos(particle.angle) * particle.distance;
+                    const y = centerY + Math.sin(particle.angle) * particle.distance;
+                    
+                    ctx.save();
+                    ctx.globalAlpha = particle.opacity;
+                    ctx.fillStyle = '#E6D5F5';
+                    ctx.beginPath();
+                    ctx.arc(x, y, particle.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Fading Stars Animation
+        function initFadingStars(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const stars = [];
+            for (let i = 0; i < 80; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 3 + 1,
+                    opacity: Math.random(),
+                    fadeSpeed: Math.random() * 0.02 + 0.005,
+                    fadingOut: Math.random() > 0.5
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                stars.forEach(star => {
+                    if (star.fadingOut) {
+                        star.opacity -= star.fadeSpeed;
+                        if (star.opacity <= 0) {
+                            star.opacity = 0;
+                            star.fadingOut = false;
+                        }
+                    } else {
+                        star.opacity += star.fadeSpeed;
+                        if (star.opacity >= 1) {
+                            star.opacity = 1;
+                            star.fadingOut = true;
+                        }
+                    }
+                    
+                    ctx.save();
+                    ctx.globalAlpha = star.opacity;
+                    ctx.fillStyle = '#C9D1F5';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#C9D1F5';
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Typewriter effect (can be triggered when elements come into view)
+        function typeWriterEffect(element, text, speed = 50) {
+            element.innerHTML = '';
+            let i = 0;
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    element.classList.remove('typewriter');
+                }
+            }
+            
+            element.classList.add('typewriter');
+            type();
+        }
+    </script>
+</body>
+</html>

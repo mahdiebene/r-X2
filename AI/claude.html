@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of Time</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: #fff;
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 1000;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .chapter {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 60px 20px;
+            overflow: hidden;
+        }
+
+        .background-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chapter-title {
+            font-size: clamp(2rem, 5vw, 4rem);
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .chapter-text {
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            line-height: 1.8;
+            font-style: italic;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid rgba(255, 255, 255, 0.7);
+            white-space: nowrap;
+            margin: 0 auto;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+            display: inline-block;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: rgba(255, 255, 255, 0.7) }
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .gear {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .quote {
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .sound-toggle {
+                width: 50px;
+                height: 50px;
+                top: 20px;
+                right: 20px;
+                font-size: 20px;
+            }
+
+            .chapter {
+                padding: 40px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sound-toggle" id="soundToggle">🔇</div>
+
+    <div class="chapter" id="chapter1" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <canvas class="background-animation" id="particles1"></canvas>
+        <div class="content">
+            <h1 class="chapter-title typewriter">The Dawn of Moments</h1>
+            <p class="chapter-text">
+                In the gentle whisper of morning light, time unfolds like petals of a rose. 
+                Each second a breath, each minute a heartbeat in the eternal dance of existence.
+            </p>
+            <p class="quote">"Time is a river that carries us forward, yet we are the ones who choose where to cast our stones."</p>
+        </div>
+    </div>
+
+    <div class="chapter" id="chapter2" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <div class="background-animation" id="gears"></div>
+        <div class="content">
+            <h1 class="chapter-title">The Clockwork Soul</h1>
+            <p class="chapter-text">
+                We are all mechanisms of wonder, gears turning in the grand design. 
+                Our memories click into place like cogs, creating the machinery of who we are.
+            </p>
+            <p class="quote">"In every tick of the clock, a universe is born and dies."</p>
+        </div>
+    </div>
+
+    <div class="chapter" id="chapter3" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <canvas class="background-animation" id="particles2"></canvas>
+        <div class="content">
+            <h1 class="chapter-title">Flowing Through Dreams</h1>
+            <p class="chapter-text">
+                Time flows like water through our fingers, impossible to grasp yet forever present. 
+                In dreams, we swim against its current, touching yesterday and tomorrow in the same breath.
+            </p>
+            <p class="quote">"Dreams are the bridges between what was and what might be."</p>
+        </div>
+    </div>
+
+    <div class="chapter" id="chapter4" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+        <div class="background-animation" id="stars"></div>
+        <div class="content">
+            <h1 class="chapter-title">Echoes of Memory</h1>
+            <p class="chapter-text">
+                Memory is the constellation that guides us through the night. 
+                Each star a moment preserved, shining across the vast darkness of forgetting.
+            </p>
+            <p class="quote">"We are made of stardust and stories, cosmic wanderers remembering ourselves."</p>
+        </div>
+    </div>
+
+    <div class="chapter" id="chapter5" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+        <canvas class="background-animation" id="particles3"></canvas>
+        <div class="content">
+            <h1 class="chapter-title">Twilight Reflections</h1>
+            <p class="chapter-text">
+                As day surrenders to night, we find peace in the spaces between seconds. 
+                Time is not our enemy but our companion, teaching us to cherish the fleeting and embrace the infinite.
+            </p>
+            <p class="quote">"In the end, we don't remember the days. We remember the moments that made us feel alive."</p>
+        </div>
+    </div>
+
+    <script>
+        let audioContext;
+        let oscillator;
+        let gainNode;
+        let isPlaying = false;
+
+        const soundToggle = document.getElementById('soundToggle');
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                oscillator = audioContext.createOscillator();
+                gainNode = audioContext.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(110, audioContext.currentTime);
+                
+                const lfo = audioContext.createOscillator();
+                lfo.frequency.setValueAtTime(0.5, audioContext.currentTime);
+                const lfoGain = audioContext.createGain();
+                lfoGain.gain.setValueAtTime(10, audioContext.currentTime);
+                lfo.connect(lfoGain);
+                lfoGain.connect(oscillator.frequency);
+                lfo.start();
+
+                gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.start();
+            }
+        }
+
+        soundToggle.addEventListener('click', () => {
+            initAudio();
+            isPlaying = !isPlaying;
+            
+            if (isPlaying) {
+                gainNode.gain.setTargetAtTime(0.05, audioContext.currentTime, 0.3);
+                soundToggle.textContent = '🔊';
+            } else {
+                gainNode.gain.setTargetAtTime(0, audioContext.currentTime, 0.3);
+                soundToggle.textContent = '🔇';
+            }
+        });
+
+        function createParticles(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 2 + 1
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(particle => {
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+
+                    if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+                    if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        createParticles('particles1');
+        createParticles('particles2');
+        createParticles('particles3');
+
+        const gearsContainer = document.getElementById('gears');
+        for (let i = 0; i < 8; i++) {
+            const gear = document.createElement('div');
+            gear.className = 'gear';
+            const size = Math.random() * 150 + 50;
+            gear.style.width = size + 'px';
+            gear.style.height = size + 'px';
+            gear.style.left = Math.random() * 100 + '%';
+            gear.style.top = Math.random() * 100 + '%';
+            gear.style.animationDuration = (Math.random() * 30 + 10) + 's';
+            gear.style.animationDirection = Math.random() > 0.5 ? 'normal' : 'reverse';
+            gearsContainer.appendChild(gear);
+        }
+
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelector('.content').classList.add('visible');
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.chapter').forEach(chapter => {
+            observer.observe(chapter);
+        });
+
+        window.addEventListener('resize', () => {
+            ['particles1', 'particles2', 'particles3'].forEach(id => {
+                const canvas = document.getElementById(id);
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        });
+    </script>
+</body>
+</html>
